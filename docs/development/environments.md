@@ -21,11 +21,19 @@ No se versionan archivos .env, credenciales, datos del navegador, dependencias n
 
 Alternativa desde tu equipo: `pnpm exec wrangler login`, `pnpm exec wrangler whoami`, `pnpm deploy:dev`. Nunca pegues el token en el chat ni lo incluyas en código. No ejecutes simultáneamente despliegues desde el panel de Cloudflare y desde GitHub Actions.
 
-## Crear Supabase dev
+## Supabase dev disponible
+
+Proyecto: `my-nance-dev`, organización `jbzuloaga`, referencia `lupblpcwfqwbkptgxmxq`, región São Paulo (`sa-east-1`). El proyecto original `my-nance` se mantiene separado. El coste cotizado al crear dev fue de US$0 al mes; revisa las cuotas del plan antes de cambiar recursos.
+
+La migración `20261025231502_finance_workspaces.sql` está aplicada. Pasaron las ocho comprobaciones de acceso, revisión y aislamiento con datos temporales dentro de una transacción revertida. El análisis de seguridad de Supabase no devolvió advertencias. La función pública de escritura usa permisos del invocador y delega en una función privada que valida la identidad autenticada y la revisión.
+
+La interfaz todavía no usa este proyecto: Auth y sincronización siguen pendientes. No vuelvas a aplicar manualmente esta migración ni la dupliques con otra versión. Al enlazar la CLI, comprueba que el historial local y remoto coincidan.
+
+## Reproducir Supabase dev
 
 1. Crea una cuenta en Supabase y un proyecto dedicado `my-nance-dev`. Elige una región cercana a tus usuarios y guarda la contraseña de base de datos en un gestor de contraseñas.
 2. Con la CLI oficial de Supabase, inicia sesión, enlaza el proyecto por su referencia y revisa la migración con `supabase db push --dry-run`. Aplica luego `supabase db push` al proyecto dev correcto.
-3. En una instancia local de Supabase ejecuta `supabase test db` para verificar `supabase/tests/workspace_access.sql`. Estas pruebas requieren pgTAP y no se sustituyen por las pruebas de interfaz. Aún no se han ejecutado contra una base real.
+3. En una instancia local de Supabase ejecuta `supabase test db` para verificar `supabase/tests/workspace_access.sql`. Estas pruebas requieren pgTAP y no se sustituyen por las pruebas de interfaz. También se verificaron en el proyecto dev mediante una transacción revertida.
 4. Conserva URL y clave publishable de dev en `.env.local`, usando `.env.example` como guía. Solo son configuración futura: la UI aún no las consume. No uses `service_role`, claves secretas ni contraseña de base de datos en variables `VITE_*`.
 5. Configura Auth con el origen dev y sus URLs de retorno exactas. Para acceso cerrado, deshabilita registros públicos e invita usuarios de prueba.
 

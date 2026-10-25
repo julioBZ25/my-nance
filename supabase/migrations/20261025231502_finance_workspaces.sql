@@ -17,7 +17,11 @@ grant select on public.finance_workspaces to authenticated;
 create policy read_own_workspace on public.finance_workspaces
 for select to authenticated using ((select auth.uid()) = user_id);
 
-create function public.save_finance_workspace(expected_revision bigint, new_state jsonb)
+create schema if not exists private;
+revoke all on schema private from public, anon;
+grant usage on schema private to authenticated;
+
+create function private.save_finance_workspace(expected_revision bigint, new_state jsonb)
 returns bigint
 language plpgsql
 security definer
@@ -46,6 +50,18 @@ begin
   end if;
   return next_revision;
 end;
+$$;
+
+revoke all on function private.save_finance_workspace(bigint, jsonb) from public, anon;
+grant execute on function private.save_finance_workspace(bigint, jsonb) to authenticated;
+
+create function public.save_finance_workspace(expected_revision bigint, new_state jsonb)
+returns bigint
+language sql
+security invoker
+set search_path = ''
+as $$
+  select private.save_finance_workspace(expected_revision, new_state);
 $$;
 
 revoke all on function public.save_finance_workspace(bigint, jsonb) from public, anon;
