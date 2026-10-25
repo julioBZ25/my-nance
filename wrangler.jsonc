@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "my-nance",
+  "compatibility_date": "2026-10-25",
+  "assets": {
+    "directory": "./dist/web",
+    "not_found_handling": "single-page-application",
+  },
+  "env": {
+    "dev": {
+      "name": "my-nance-dev",
+      "workers_dev": true,
+    },
+  },
+}

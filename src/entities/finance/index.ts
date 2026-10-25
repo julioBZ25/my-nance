@@ -1,0 +1,19 @@
+export type { Cat, Tx, Month, Store } from './model/types';
+export { base, seed } from './model/demo';
+export {
+  isIncome,
+  isCredit,
+  planTotal,
+  copyBudget,
+  checkpoint,
+  remainingBalance,
+  savedBalance,
+  monthTotals,
+} from './model/calculations';
+export {
+  loadFinance,
+  saveFinance,
+  hasFinance,
+  isExploring,
+  exploreDemo,
+} from './api/local-storage';
