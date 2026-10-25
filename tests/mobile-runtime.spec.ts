@@ -1,10 +1,10 @@
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
-async function drag(page: Page, locator: Locator, deltaX: number, deltaY: number, steps = 8) {
+async function drag(page: Page, locator: Locator, deltaX: number, deltaY: number, steps = 8, startYRatio = 0.5) {
   const box = await locator.boundingBox();
   if (!box) throw new Error("Drag target has no bounding box");
   const startX = box.x + box.width / 2;
-  const startY = box.y + box.height / 2;
+  const startY = box.y + box.height * startYRatio;
 
   await page.mouse.move(startX, startY);
   await page.mouse.down();
@@ -105,7 +105,10 @@ test("keyboard and its attached footer dismiss on the same transition", async ({
 
   await input.click();
   await expect(keyboard).toHaveAttribute("data-visible", "true");
-  await drag(page, footer, 0, 120, 5);
+  await expect.poll(() => keyboard.evaluate((element) =>
+    new DOMMatrixReadOnly(getComputedStyle(element).transform).m42,
+  )).toBe(0);
+  await drag(page, footer, 0, 120, 5, 0.08);
   await expect(keyboard).toHaveAttribute("data-visible", "false");
 
   await page.waitForTimeout(100);
