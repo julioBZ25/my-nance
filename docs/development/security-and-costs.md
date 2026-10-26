@@ -34,7 +34,7 @@ El plan de la organización se confirmó como Free mediante la API de Supabase. 
 
 Los avisos son visibles en la app. No se configuraron correos, alertas externas ni seguimiento automático de la facturación. Revisa también el panel Usage de la organización: sus cuotas pueden compartirse con otros proyectos. La interfaz no consulta ni modifica la suscripción.
 
-Cloudflare está preparado para servir assets estáticos directamente, sin lógica dinámica de la app ni servicios adicionales. No se comprobó ni modificó el plan de la cuenta de Cloudflare porque su sesión necesita renovación. No se desplegó esta versión.
+Cloudflare está preparado para servir assets estáticos directamente, sin lógica dinámica de la app ni servicios adicionales. La versión dev está desplegada en `https://my-nance-dev.jbzuloaga.workers.dev/`, con cabeceras de seguridad verificadas en la respuesta HTTPS. No se modificó el plan de Cloudflare ni se añadieron servicios de pago; no se ha auditado la facturación general de esa cuenta.
 
 Los jobs de GitHub Actions tienen un máximo de 10 minutos y Quality cancela ejecuciones anteriores de la misma rama. No se añaden ejecuciones programadas ni archivos de pruebas como artifacts remotos. Estos controles reducen consumo, pero no sustituyen las cuotas y presupuestos de facturación de GitHub.
 

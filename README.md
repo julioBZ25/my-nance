@@ -43,3 +43,5 @@ La versión web se ejecuta con `pnpm dev:web` y se compila con `pnpm build:web`.
 Consulta [los ambientes](docs/development/environments.md) y [los controles de seguridad y consumo](docs/development/security-and-costs.md). El registro público está cerrado. Crea tu usuario de prueba con contraseña en Auth > Users de Supabase para ingresar. No compartas la contraseña por chat.
 
 `pnpm check:cloud` verifica los endpoints reales de dev; `pnpm test:cloud` comprueba el flujo web con servicios simulados. `pnpm build:dev` exige la configuración del proyecto dev antes de compilar.
+
+Dev publicado: [my-nance-dev.jbzuloaga.workers.dev](https://my-nance-dev.jbzuloaga.workers.dev/). Requiere un usuario de Supabase Auth creado por el administrador.

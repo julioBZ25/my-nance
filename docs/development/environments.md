@@ -34,7 +34,11 @@ Deploy dev es manual, solo desde `main`, y exige `build:dev`, que rechaza otro p
 
 Configura en el entorno dev de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción ni despliegue automático por push.
 
-En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. La sesión de Cloudflare necesita renovación; esta integración no se ha publicado. Cuando exista el dominio dev definitivo, configura las URLs exactas de Auth antes de añadir flujos de invitación por enlace u OAuth.
+En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. El despliegue dev está publicado y verificado en `https://my-nance-dev.jbzuloaga.workers.dev/`. La revisión de aplicación desplegada es `8f502459c7a4b8cb2432892c8d4220a2f2c8b356` y la versión de Cloudflare es `fabd9adc-e1fa-4f26-8d58-75ce8581ace7`.
+
+La sesión local de Wrangler está activa mediante OAuth, con permisos de lectura de cuenta/usuario y escritura de scripts/rutas de Workers. No se copiaron credenciales OAuth al repositorio ni a GitHub. El despliegue manual desde el equipo está validado; el workflow de GitHub sigue necesitando los secretos de Cloudflare indicados arriba.
+
+Supabase Auth tiene Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y un retorno permitido exacto `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. El registro público sigue cerrado. El alta y la gestión de contraseñas continúan en el panel administrativo durante dev.
 
 Los datos financieros están protegidos por Auth y RLS. Un repositorio privado no hace privada la página de acceso. Si también necesitas restringir el sitio completo, configura Cloudflare Access.
 
@@ -47,3 +51,5 @@ Las suites SQL `supabase/tests/workspace_access.sql` y `supabase/tests/usage_lim
 `pnpm test:cloud` verifica la interfaz con respuestas de Supabase simuladas, incluidos error de credenciales, aislamiento entre cuentas, recarga, guardado, desconexión, conflicto y límite alcanzado. La prueba de un ingreso real con credenciales válidas requiere que el propietario cree su usuario de prueba; no se ha simulado una cuenta real en el proveedor.
 
 Consulta [seguridad y consumo](security-and-costs.md).
+
+La verificación del despliegue confirmó HTTPS 200, carga del acceso en navegador, fuente publicada, fallback SPA y cabeceras CSP, nosniff, no-referrer y protección frente a iframes. No se creó un usuario ni se probó un ingreso con credenciales reales durante el despliegue.
