@@ -29,3 +29,5 @@ Si los fijos no encajan, reserva el 15% del dinero restante para ahorro y divide
 - `mynance-exploring`: elección de explorar la demo.
 
 La reorganización FSD conserva estas claves y sus datos. El borrador no cambia saldos hasta guardar. El primer uso separa demo y configuración personal; reemplazar la demo se revisa antes de guardar. El CSV exporta movimientos, no constituye un respaldo completo del presupuesto ni del borrador.
+
+En la entrada web, los meses y movimientos se guardan en `finance_workspaces` por usuario autenticado. Los borradores y pendientes de sincronización usan sessionStorage con claves por proyecto y usuario, independientes de las claves de demo. No hay importación automática. Consulta [los ambientes](../development/environments.md) para conocer la recuperación y sus límites.

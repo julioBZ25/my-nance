@@ -1,6 +1,6 @@
 # My-nance
 
-Aplicación local de finanzas personales para organizar un sueldo mensual o el dinero disponible, registrar gastos e ingresos adicionales y administrar el ahorro.
+Aplicación de finanzas personales para organizar un sueldo mensual o el dinero disponible, registrar gastos e ingresos adicionales y administrar el ahorro.
 
 ## Desarrollo
 
@@ -34,10 +34,12 @@ El código de producto sigue Feature-Sliced Design: `src/app`, `src/pages`, `src
 - [Pruebas y verificaciones](docs/development/testing.md)
 - [Instrucciones para agentes](AGENTS.md)
 
-Los datos se guardan en el navegador y origen usados. No hay sincronización ni autenticación conectada. El marco de teléfono es un entorno de demostración, no una app nativa. La compilación genera archivos de distribución; no publica el proyecto.
+El simulador conserva la demo y su persistencia local. La entrada web usa Supabase Auth y sincroniza los datos de cada usuario. Los datos locales de la demo no se importan a la cuenta. La compilación no publica el proyecto.
 
 ## Ambiente dev
 
 La versión web se ejecuta con `pnpm dev:web` y se compila con `pnpm build:web`. No incluye el marco ni el teclado del simulador. El despliegue a Cloudflare es manual y exclusivo de dev.
 
-Consulta [la preparación de GitHub, Cloudflare y Supabase](docs/development/environments.md). Supabase todavía no está conectado a la interfaz; la persistencia actual sigue siendo local.
+Consulta [los ambientes](docs/development/environments.md) y [los controles de seguridad y consumo](docs/development/security-and-costs.md). El registro público está cerrado. Crea tu usuario de prueba con contraseña en Auth > Users de Supabase para ingresar. No compartas la contraseña por chat.
+
+`pnpm check:cloud` verifica los endpoints reales de dev; `pnpm test:cloud` comprueba el flujo web con servicios simulados. `pnpm build:dev` exige la configuración del proyecto dev antes de compilar.

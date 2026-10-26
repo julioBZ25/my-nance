@@ -9,6 +9,8 @@
 
 - [Ambientes y despliegue](development/environments.md): GitHub privado, Cloudflare dev y preparación de Supabase.
 
+- [Seguridad y consumo](development/security-and-costs.md): permisos, límites, avisos y alcance del control de costes.
+
 ## Producto
 
 - [Modelo financiero](product/financial-model.md): saldos, movimientos, presupuestos, ahorro y almacenamiento.

@@ -171,6 +171,7 @@ export function useBudgetController({
         .filter((k) => k < month)
         .sort()
         .at(-1) || Object.keys(data.months).sort()[0];
+    if (!source) return;
     commit({
       ...data,
       months: { ...data.months, [month]: copyBudget(data.months[source]) },

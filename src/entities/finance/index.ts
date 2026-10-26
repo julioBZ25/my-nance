@@ -17,3 +17,10 @@ export {
   isExploring,
   exploreDemo,
 } from './api/local-storage';
+
+export type { FinanceRepository } from './model/types';
+export { assertFinanceStore } from './model/validate-store';
+export {
+  createCloudFinanceRepository,
+  type CloudSnapshot,
+} from './api/supabase-repository';

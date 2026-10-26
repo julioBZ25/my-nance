@@ -1,3 +1,4 @@
+import type { WorkspaceServices } from '../model/workspace-services';
 import {
   HomeIcon,
   ReaderIcon,
@@ -29,10 +30,12 @@ import { TransactionScreen } from './TransactionScreen';
 import { BudgetScreen } from './BudgetScreen';
 import { MovementsScreen } from './MovementsScreen';
 import { HomeScreen } from './HomeScreen';
-export function FinancePage() {
-  const { shell, screens } = useFinanceWorkspace();
+export function FinancePage({ services }: { services?: WorkspaceServices }) {
+  const { shell, screens } = useFinanceWorkspace(services);
   const {
     personal,
+    cloud,
+    configuredMonths,
     month,
     tab,
     view,
@@ -89,13 +92,15 @@ export function FinancePage() {
                     tu mismo rumbo.
                   </h1>
                   <p>
-                    Se copiarán solo tus categorías y límites. El saldo restante
-                    continúa; el saldo inicial y los movimientos no vuelven a
-                    sumarse.
+                    {configuredMonths.length
+                      ? 'Se copiarán solo tus categorías y límites. El saldo restante continúa; el saldo inicial y los movimientos no vuelven a sumarse.'
+                      : 'Prepara tu primer presupuesto. Puedes retomar tu borrador cuando quieras.'}
                   </p>
-                  <button className="primary" onClick={copyMonth}>
-                    Copiar presupuesto anterior
-                  </button>
+                  {configuredMonths.length > 0 && (
+                    <button className="primary" onClick={copyMonth}>
+                      Copiar presupuesto anterior
+                    </button>
+                  )}
                   <button className="secondary" onClick={startEmptyMonth}>
                     Preparar desde cero
                   </button>
@@ -173,9 +178,11 @@ export function FinancePage() {
             {fresh &&
             ['situation', 'setup', 'editbudget', 'reviewbudget'].includes(view)
               ? 'Configuración sin guardar'
-              : personal
-                ? 'Guardado en este navegador'
-                : 'Vista previa · datos de demostración'}
+              : cloud
+                ? 'Cuenta en la nube · revisa el estado de sincronización'
+                : personal
+                  ? 'Guardado en este navegador'
+                  : 'Vista previa · datos de demostración'}
           </p>
         </main>
       </MobileScroll>

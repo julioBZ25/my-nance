@@ -9,3 +9,4 @@ export {
   createBudgetCategory,
   updateCategoryBudget,
 } from './model/budget-draft';
+export { createScopedDraftRepository } from './api/draft-storage';

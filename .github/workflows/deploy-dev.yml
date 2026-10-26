@@ -10,6 +10,7 @@ jobs:
   deploy:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     environment: dev
     steps:
       - uses: actions/checkout@v4
@@ -22,8 +23,12 @@ jobs:
       - run: pnpm check:architecture && pnpm check:runtime && pnpm format:check
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:runtime
+      - run: pnpm test:cloud
       - run: pnpm build && pnpm test:sites
-      - run: pnpm build:web && pnpm test:web
+      - run: pnpm build:dev && pnpm test:web
+        env:
+          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
+          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
       - run: pnpm exec wrangler deploy --env dev
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

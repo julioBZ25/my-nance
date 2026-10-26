@@ -1,0 +1,40 @@
+begin;
+create extension if not exists pgtap with schema extensions;
+set local search_path = public, extensions;
+select plan(13);
+insert into auth.users(id) values
+ ('11111111-1111-4111-8111-111111111111'),
+ ('22222222-2222-4222-8222-222222222222');
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '11111111-1111-4111-8111-111111111111', true);
+select is(public.save_finance_workspace(0, '{"months":{},"tx":[]}'), 1::bigint, 'Owner saves');
+select is((public.get_finance_usage()->>'user_writes')::integer, 1, 'Monthly use counted');
+select is((public.get_finance_usage()->>'daily_writes')::integer, 1, 'Daily use counted');
+select throws_ok($$select public.save_finance_workspace(1, jsonb_build_object('months','{}'::jsonb,'tx','[]'::jsonb,'padding',repeat('x',262144)))$$, 'P0001', 'Workspace size limit reached', 'Payload capped');
+select throws_ok($$select public.save_finance_workspace(0, '{"months":{},"tx":[]}')$$, '40001', 'Workspace changed; reload before saving', 'Stale create rejected');
+select is((public.get_finance_usage()->>'user_writes')::integer, 1, 'Rejected calls do not consume write allowance');
+reset role;
+update private.finance_usage set writes = 5000;
+set local role authenticated;
+select throws_ok($$select public.save_finance_workspace(1, '{"months":{},"tx":[]}')$$, 'P0001', 'Development write limit reached', 'Monthly cap enforced');
+select is((select revision from public.finance_workspaces), 1::bigint, 'Rejected save preserves data');
+reset role;
+update private.finance_usage set writes = 1, daily_writes = 500;
+set local role authenticated;
+select throws_ok($$select public.save_finance_workspace(1, '{"months":{},"tx":[]}')$$, 'P0001', 'Development write limit reached', 'Daily cap enforced');
+reset role;
+update private.finance_usage set writes = 10000, daily_writes = 1;
+set local role authenticated;
+select set_config('request.jwt.claim.sub', '22222222-2222-4222-8222-222222222222', true);
+select throws_ok($$select public.save_finance_workspace(0, '{"months":{},"tx":[]}')$$, 'P0001', 'Development write limit reached', 'Global cap enforced for another user');
+select throws_ok($$select * from private.finance_usage$$, '42501', 'permission denied for table finance_usage', 'Clients cannot read counters directly');
+reset role;
+update private.finance_usage set writes = 1;
+with users as (insert into auth.users(id) select gen_random_uuid() from generate_series(1,9) returning id)
+insert into public.finance_workspaces(user_id,state) select id,'{"months":{},"tx":[]}'::jsonb from users;
+set local role authenticated;
+select throws_ok($$select public.save_finance_workspace(0, '{"months":{},"tx":[]}')$$, 'P0001', 'Development workspace limit reached', 'Workspace count capped');
+set local role anon;
+select throws_ok($$select public.get_finance_usage()$$, '42501', 'permission denied for function get_finance_usage', 'Anonymous metrics denied');
+select * from finish();
+rollback;

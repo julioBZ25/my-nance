@@ -1,6 +1,6 @@
 import type { WelcomeScreenProps } from '../model/screen-contracts';
 export function WelcomeScreen(props: WelcomeScreenProps) {
-  const { startPersonalConfiguration, startDemo } = props;
+  const { startPersonalConfiguration, startDemo, cloud } = props;
   return (
     <div className="empty">
       <h1>Tu dinero, a tu manera.</h1>
@@ -11,9 +11,11 @@ export function WelcomeScreen(props: WelcomeScreenProps) {
       <button className="primary" onClick={startPersonalConfiguration}>
         Configurar mi presupuesto
       </button>
-      <button className="secondary" onClick={startDemo}>
-        Explorar demo
-      </button>
+      {!cloud && (
+        <button className="secondary" onClick={startDemo}>
+          Explorar demo
+        </button>
+      )}
     </div>
   );
 }

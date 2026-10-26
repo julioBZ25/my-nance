@@ -1,3 +1,4 @@
+import type { WorkspaceServices } from './workspace-services';
 import { pickFields, createScreenProps } from './screen-props';
 import { shellFields } from './screen-contracts';
 import { readDraft } from '../../../features/configure-budget';
@@ -15,8 +16,13 @@ import { useTransactionController } from './useTransactionController';
 import { useBudgetController } from './useBudgetController';
 import { selectFinanceMonth } from './selectFinanceMonth';
 import type { FinanceScreenBindings } from './screen-contracts';
-function initialNavigation() {
-  const draft = readDraft();
+function initialNavigation(services?: WorkspaceServices) {
+  const draft = services ? services.drafts.read() : readDraft();
+  if (services)
+    return {
+      month: draft?.month || services.initialMonth,
+      view: draft ? 'draftresume' : services.configured ? 'main' : 'welcome',
+    };
   try {
     return {
       month: draft?.month || '2026-10',
@@ -31,11 +37,11 @@ function initialNavigation() {
   }
 }
 
-export function useFinanceWorkspace() {
+export function useFinanceWorkspace(services?: WorkspaceServices) {
   const feedback = useFinanceFeedback();
-  const store = useFinanceStore(feedback.setNotice);
+  const store = useFinanceStore(feedback.setNotice, services?.repository);
   const navigation = useFinanceNavigation(
-    initialNavigation(),
+    initialNavigation(services),
     feedback.clearError,
   );
   const selected = selectFinanceMonth(store.data, navigation.month);
@@ -56,8 +62,10 @@ export function useFinanceWorkspace() {
     commit: store.commit,
     feedback,
     onPrepare: transactions.clearUndo,
+    repository: services?.drafts,
   });
   function resetDemo() {
+    if (services?.cloud) return;
     budget.clearDraft();
     store.commit(seed());
     navigation.setMonth('2026-10');
@@ -65,6 +73,7 @@ export function useFinanceWorkspace() {
     feedback.flash('Demo restablecida');
   }
   function startDemo() {
+    if (services?.cloud) return;
     try {
       exploreDemo();
     } catch {}
@@ -83,6 +92,7 @@ export function useFinanceWorkspace() {
     startDemo,
     exportCSV,
     personal: !!store.data.personal,
+    cloud: !!services?.cloud,
     hasCurrentMonth: !!selected.current,
     configuredMonths: Object.keys(store.data.months),
   };

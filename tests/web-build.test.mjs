@@ -21,3 +21,11 @@ test('web distribution has a Spanish SPA entry and no simulator assets', async (
   assert.doesNotMatch(code, /KeyboardProvider|device-picker|PhoneFrame/);
   await access('dist/web/assets/fonts/outfit-400.woff2');
 });
+
+test('web distribution sets browser security headers', async () => {
+  const headers = await readFile('dist/web/_headers', 'utf8');
+  assert.match(headers, /script-src 'self'/);
+  assert.match(headers, /frame-ancestors 'none'/);
+  assert.match(headers, /Referrer-Policy: no-referrer/);
+  assert.doesNotMatch(headers, /unsafe-eval/);
+});

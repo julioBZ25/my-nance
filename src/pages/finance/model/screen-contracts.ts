@@ -49,6 +49,7 @@ export interface FinanceScreenBindings {
   hasDraft: boolean;
   hasCurrentMonth: boolean;
   personal: boolean;
+  cloud: boolean;
   mainRef: RefObject<HTMLElement | null>;
   setAmount: (value: string) => void;
   setDescription: (value: string) => void;
@@ -98,7 +99,9 @@ export interface FinanceScreenBindings {
   startDemo: () => void;
 }
 export const shellFields = [
+  'configuredMonths',
   'personal',
+  'cloud',
   'hasCurrentMonth',
   'month',
   'tab',
@@ -199,7 +202,7 @@ export const screenFields = {
   MonthPickerScreen: ['configuredMonths', 'setMonth', 'go'],
   MovementsScreen: ['filter', 'cats', 'tx', 'setFilter', 'begin', 'exportCSV'],
   PersonalStartScreen: ['go', 'exportCSV', 'startPersonalConfiguration'],
-  ProfileScreen: ['personal', 'go', 'exportCSV', 'changeSituation'],
+  ProfileScreen: ['cloud', 'personal', 'go', 'exportCSV', 'changeSituation'],
   ResetDemoScreen: ['go', 'resetDemo'],
   SituationScreen: ['mode', 'chooseMode', 'startSetup'],
   TransactionScreen: [
@@ -222,7 +225,7 @@ export const screenFields = {
     'changeTransactionType',
     'save',
   ],
-  WelcomeScreen: ['startPersonalConfiguration', 'startDemo'],
+  WelcomeScreen: ['cloud', 'startPersonalConfiguration', 'startDemo'],
 } as const satisfies Record<string, readonly (keyof FinanceScreenBindings)[]>;
 export type FinanceShellProps = Pick<
   FinanceScreenBindings,

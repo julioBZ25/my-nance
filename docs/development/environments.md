@@ -1,53 +1,49 @@
 # Ambientes y despliegue
 
-## Estado actual
+## Entradas y datos
 
-El código de producto mantiene su arquitectura FSD. Existen dos entradas independientes: `index.html` para el simulador protegido y `web.html` para navegador real. La compilación web genera `dist/web/index.html`, copia solo las fuentes públicas y usa controles nativos. El simulador mantiene su compilación en `dist/client`.
+`pnpm dev` abre el simulador protegido: demo, datos locales y compilación en `dist/client`. `pnpm dev:web` abre `/web.html` sin marco ni teclado simulado. La entrada web usa Supabase Auth, requiere URL y clave publishable y se distribuye en `dist/web/index.html`.
 
-La aplicación todavía guarda en localStorage. Instalar el SDK y preparar la migración no activa autenticación ni sincronización. No despliegues esta versión como un servicio de respaldo financiero. Los datos del navegador no se suben automáticamente.
+La versión web no entra en modo local si falta configuración o falla la carga. No importa datos de la demo. Un usuario nuevo empieza sin meses ni movimientos.
 
-## GitHub privado
+## Supabase dev
 
-`main` contiene el código verificado. El flujo Quality verifica arquitectura, runtime, formato, regresiones y ambas distribuciones. Un push no publica la app. El despliegue se inicia manualmente con Deploy dev sobre `main`.
+- Proyecto `my-nance-dev`, organización `jbzuloaga`.
+- Referencia `lupblpcwfqwbkptgxmxq`, región São Paulo (`sa-east-1`).
+- El proyecto original `my-nance` permanece separado.
+- Plan Free confirmado al configurar la integración. No se contrataron ampliaciones.
+- Registro público y acceso anónimo desactivados. Email/contraseña habilitado.
 
-No se versionan archivos .env, credenciales, datos del navegador, dependencias ni distribuciones. No cambies la visibilidad del repositorio al conectar Cloudflare.
+La URL y la clave publishable están en `.env.local`, ignorado por Git. Usa `.env.example` como guía para otro equipo. Nunca incluyas claves secretas, service_role, contraseñas ni tokens administrativos en variables `VITE_*`.
 
-## Cloudflare dev
+Para ingresar, el administrador crea un usuario de prueba con correo y contraseña desde Auth > Users del proyecto dev. El usuario introduce sus credenciales en la app. Este flujo no requiere enviar correos desde la aplicación. No se creó una contraseña inicial ni una cuenta compartida. El alta y la gestión de contraseñas siguen en el panel administrativo durante dev; no hay recuperación de contraseña en la interfaz.
 
-1. Usa tu cuenta existente y crea el entorno `dev` del repositorio en GitHub.
-2. Crea un token de Cloudflare limitado a la cuenta y con permiso de edición de Workers Scripts. Guarda `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` como secretos del entorno dev de GitHub.
-3. Ejecuta primero Quality y comprueba su resultado. Después inicia Deploy dev manualmente. Se publica el Worker `my-nance-dev`, con assets estáticos y fallback SPA. No existe configuración de producción.
-4. Si el dev debe ser privado, configura Cloudflare Access para su dominio. Un repositorio privado no protege la URL del Worker; `noindex` tampoco controla el acceso.
+Las migraciones locales coinciden con el historial remoto. Para reproducirlas en otra instancia, enlaza la CLI al proyecto correcto, revisa `supabase db push --dry-run` y aplica `supabase db push`. Descubre los comandos con `--help`. No vuelvas a aplicar manualmente migraciones ya registradas.
 
-Alternativa desde tu equipo: `pnpm exec wrangler login`, `pnpm exec wrangler whoami`, `pnpm deploy:dev`. Nunca pegues el token en el chat ni lo incluyas en código. No ejecutes simultáneamente despliegues desde el panel de Cloudflare y desde GitHub Actions.
+## Sincronización
 
-## Supabase dev disponible
+La carga remota termina antes de montar las finanzas. Otro dispositivo ve los cambios al abrir o recargar la app; no hay actualización en tiempo real. Un repositorio inyectado conserva la arquitectura FSD y el modelo financiero. Los guardados se agrupan durante 1,5 segundos y se envían de uno en uno. Cada escritura exige la revisión anterior; un conflicto detiene las escrituras y ofrece exportación o recarga explícita, sin sobrescribir la otra versión.
 
-Proyecto: `my-nance-dev`, organización `jbzuloaga`, referencia `lupblpcwfqwbkptgxmxq`, región São Paulo (`sa-east-1`). El proyecto original `my-nance` se mantiene separado. El coste cotizado al crear dev fue de US$0 al mes; revisa las cuotas del plan antes de cambiar recursos.
+Los pendientes y borradores están en sessionStorage, separados por proyecto y usuario. Sobreviven a una recarga de la misma pestaña, no al cierre completo de su sesión. La app advierte antes de cerrar y bloquea su botón de cierre de sesión mientras hay pendientes. Ante error se conservan, se permite exportar JSON y se reintenta solo a petición del usuario. Un respaldo JSON descargado no se importa automáticamente.
 
-La migración `20261025231502_finance_workspaces.sql` está aplicada. Pasaron las ocho comprobaciones de acceso, revisión y aislamiento con datos temporales dentro de una transacción revertida. El análisis de seguridad de Supabase no devolvió advertencias. La función pública de escritura usa permisos del invocador y delega en una función privada que valida la identidad autenticada y la revisión.
+## GitHub y Cloudflare
 
-La interfaz todavía no usa este proyecto: Auth y sincronización siguen pendientes. No vuelvas a aplicar manualmente esta migración ni la dupliques con otra versión. Al enlazar la CLI, comprueba que el historial local y remoto coincidan.
+El repositorio es privado. Quality comprueba las capas, integridad del simulador, formato, regresiones, acceso web con servicios simulados y ambas compilaciones. Un push no despliega la aplicación.
 
-## Reproducir Supabase dev
+Deploy dev es manual, solo desde `main`, y exige `build:dev`, que rechaza otro proyecto Supabase o una clave distinta del formato publishable. Configura las variables del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Son configuración pública del cliente, no credenciales administrativas.
 
-1. Crea una cuenta en Supabase y un proyecto dedicado `my-nance-dev`. Elige una región cercana a tus usuarios y guarda la contraseña de base de datos en un gestor de contraseñas.
-2. Con la CLI oficial de Supabase, inicia sesión, enlaza el proyecto por su referencia y revisa la migración con `supabase db push --dry-run`. Aplica luego `supabase db push` al proyecto dev correcto.
-3. En una instancia local de Supabase ejecuta `supabase test db` para verificar `supabase/tests/workspace_access.sql`. Estas pruebas requieren pgTAP y no se sustituyen por las pruebas de interfaz. También se verificaron en el proyecto dev mediante una transacción revertida.
-4. Conserva URL y clave publishable de dev en `.env.local`, usando `.env.example` como guía. Solo son configuración futura: la UI aún no las consume. No uses `service_role`, claves secretas ni contraseña de base de datos en variables `VITE_*`.
-5. Configura Auth con el origen dev y sus URLs de retorno exactas. Para acceso cerrado, deshabilita registros públicos e invita usuarios de prueba.
+Configura en el entorno dev de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción ni despliegue automático por push.
 
-La migración guarda un agregado JSON por usuario para conservar el modelo financiero existente. RLS permite leer solo el registro propio. La función de escritura usa la identidad autenticada, evita modificar otros usuarios y rechaza revisiones antiguas para no sobrescribir cambios concurrentes. No hay políticas públicas ni lectura anónima.
+En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. La sesión de Cloudflare necesita renovación; esta integración no se ha publicado. Cuando exista el dominio dev definitivo, configura las URLs exactas de Auth antes de añadir flujos de invitación por enlace u OAuth.
 
-## Trabajo pendiente para activar Supabase
+Los datos financieros están protegidos por Auth y RLS. Un repositorio privado no hace privada la página de acceso. Si también necesitas restringir el sitio completo, configura Cloudflare Access.
 
-Implementar sesión y acceso, cargar el registro del usuario antes de montar el espacio financiero e inyectar el repositorio mediante el contrato existente. Serializar escrituras con revisión, mostrar estado de sincronización y permitir recuperación de errores. Separar borradores por usuario y proyecto. Ofrecer importación local explícita con revisión; nunca importar automáticamente datos de demo o de otro usuario.
+## Verificación
 
-Verificar con dos cuentas que no puedan leer ni escribir datos ajenos, recarga, cierre de sesión, pérdida de red y conflicto entre pestañas. Solo después cambiar los textos de guardado local por sincronización. Mantener bases y credenciales independientes para producción cuando exista ese ambiente.
+`pnpm check:cloud` consulta la configuración real de Auth y comprueba que los endpoints de lectura, escritura y consumo rechacen solicitudes anónimas. No usa credenciales de usuario ni imprime claves.
 
-## Referencias
+Las suites SQL `supabase/tests/workspace_access.sql` y `supabase/tests/usage_limits.sql` verifican 21 condiciones en la base real dentro de transacciones revertidas. Incluyen aislamiento, revisiones, tamaño, topes diarios/mensuales y acceso al contador. No dejan usuarios ni movimientos. En local se ejecutan mediante `supabase test db` con pgTAP.
 
-- [Cloudflare: assets y SPA](https://developers.cloudflare.com/workers/static-assets/)
-- [Cloudflare: configuración de Wrangler](https://developers.cloudflare.com/workers/wrangler/configuration/)
-- [Supabase: claves API](https://supabase.com/docs/guides/getting-started/api-keys)
-- [Supabase: seguridad de datos](https://supabase.com/docs/guides/database/secure-data)
+`pnpm test:cloud` verifica la interfaz con respuestas de Supabase simuladas, incluidos error de credenciales, aislamiento entre cuentas, recarga, guardado, desconexión, conflicto y límite alcanzado. La prueba de un ingreso real con credenciales válidas requiere que el propietario cree su usuario de prueba; no se ha simulado una cuenta real en el proveedor.
+
+Consulta [seguridad y consumo](security-and-costs.md).

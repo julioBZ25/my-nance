@@ -13,10 +13,14 @@ src/
     configure-budget/          Borrador y propuesta de distribución
     manage-transaction/        Construcción y validación de movimientos
     export-transactions/       Descarga de movimientos CSV
+    authenticate/              Sesión y formulario de acceso
+    sync-finance/              Cola, revisión y recuperación de pendientes
+    monitor-usage/             Métricas y avisos de consumo
   entities/finance/
-    api/                       Persistencia financiera local
+    api/                       Repositorios local y Supabase
     model/                     Tipos, cálculos y datos de demostración
   shared/
+    api/supabase/              Cliente público de Supabase
     lib/                       Fecha, moneda y redondeo
     ui/                        Iconos y acceso al runtime móvil
 ```
@@ -61,3 +65,5 @@ Los contratos no dependen del tipo retornado por el controlador. `screenFields` 
 Las features contienen las operaciones puras de validación y construcción de categorías, revisión de presupuesto y eliminación de movimientos. Editar y eliminar aportes comparten la comprobación de recuperaciones respaldadas. El JSX presenta los datos y dispara acciones; no escribe el store ni decide las restricciones financieras.
 
 La validación de presupuesto sigue aceptando planes con déficit. Esta separación conserva las claves y el formato persistido, el flujo visual y la fórmula 50/30/20.
+
+La composición cloud inyecta los repositorios en la página mediante `WorkspaceServices`. El simulador conserva sus adaptadores por defecto. La entrada web reemplaza los controles del simulador por controles nativos mediante su configuración de Vite.

@@ -26,3 +26,8 @@ export type Store = {
   tx: Tx[];
   personal?: boolean;
 };
+
+export type FinanceRepository = {
+  load: () => Store;
+  save: (data: Store) => void;
+};

@@ -4,9 +4,13 @@ on:
   pull_request:
 permissions:
   contents: read
+concurrency:
+  group: quality-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   verify:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -18,5 +22,6 @@ jobs:
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:architecture && pnpm check:runtime && pnpm format:check
       - run: pnpm test:runtime
+      - run: pnpm test:cloud
       - run: pnpm build && pnpm test:sites
       - run: pnpm build:web && pnpm test:web

@@ -29,3 +29,7 @@ Usa pnpm desde la raíz del proyecto.
 Las pruebas funcionales se mantienen en `tests/` para conservar las fixtures y la configuración de Playwright. Importan el dominio mediante su API pública. No se afirma conformidad completa de accesibilidad ni comportamiento nativo fuera del simulador.
 
 Los resultados generados se guardan en `test-results/` y `playwright-report/`, excluidos del proyecto fuente. La documentación inicial de diseño está archivada y no sustituye estas verificaciones.
+
+## Acceso y sincronización
+
+`pnpm test:cloud` ejecuta el flujo web con servicios simulados. `tests/cloud-model.spec.ts`, incluido en `pnpm test:runtime`, comprueba serialización, recuperación, conflictos y umbrales. `pnpm check:cloud` verifica configuración y rechazo de acceso anónimo en el proyecto real; necesita `.env.local`. Las suites SQL de aislamiento y consumo se ejecutaron en dev con transacciones revertidas.
