@@ -35,3 +35,11 @@ Una prueba real de Google requiere terminar la configuración externa y que el p
 - [Google con Supabase](https://supabase.com/docs/guides/auth/social-sign-in/auth-google)
 - [Vinculación de identidades](https://supabase.com/docs/guides/auth/auth-identity-linking)
 - [URLs de retorno](https://supabase.com/docs/guides/auth/redirect-urls)
+
+## Manejo del callback y recuperación
+
+La suscripción de sesión sigue siendo única. El procesamiento de `INITIAL_SESSION` espera la promesa de inicialización del SDK, fuera de su callback síncrono, antes de interpretar un código residual o limpiar parámetros. Un evento posterior de sesión invalida cualquier resultado inicial pendiente. No se ejecuta un segundo intercambio PKCE ni se añade una consulta paralela de sesión.
+
+La limpieza elimina tokens de invitación y de proveedor del fragmento aunque no haya parámetros de error y aunque ya exista sesión. Conserva parámetros ajenos y reemplaza la entrada actual del historial. Un código residual después de inicializar muestra un mensaje de acceso incompleto, sin asumir que venció.
+
+El botón de Google libera su estado ocupado en `finally`, también si el SDK termina sin que el navegador abandone la página.

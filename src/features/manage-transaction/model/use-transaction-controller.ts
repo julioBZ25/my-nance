@@ -1,5 +1,5 @@
 import { financeViews } from '../../../shared/config/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   type Cat,
   type Tx,
@@ -10,6 +10,10 @@ import { money, todayDate } from '../../../shared/lib';
 import { buildTransaction } from './build-transaction';
 import { removeTransaction } from './remove-transaction';
 import type { TransactionContext } from './ports';
+function defaultTransactionDate(month: string) {
+  const today = todayDate();
+  return today.startsWith(month) ? today : month + '-01';
+}
 export function useTransactionController({
   data,
   month,
@@ -24,8 +28,15 @@ export function useTransactionController({
   const [amount, setAmount] = useState('');
   const [description, setDescription] = useState('');
   const [category, setCategory] = useState('food');
-  const [date, setDate] = useState('2026-10-25');
+  const [date, setDate] = useState(() => defaultTransactionDate(month));
   const [editId, setEditId] = useState<string | null>(null);
+  useEffect(() => {
+    setDate(defaultTransactionDate(month));
+    setAmount('');
+    setDescription('');
+    setEditId(null);
+    setUndo(null);
+  }, [month]);
   function begin(c = 'food', t?: Tx) {
     setCategory(
       t?.kind === 'withdrawal'
@@ -40,9 +51,7 @@ export function useTransactionController({
     );
     setAmount(t ? String(t.amount) : '');
     setDescription(t?.description || '');
-    setDate(
-      t?.date || (todayDate().startsWith(month) ? todayDate() : month + '-01'),
-    );
+    setDate(t?.date || defaultTransactionDate(month));
     setEditId(t?.id || null);
     go(financeViews.transaction);
   }

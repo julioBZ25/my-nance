@@ -45,3 +45,5 @@ En la entrada web, los meses y movimientos se guardan en `finance_workspaces` po
 - Pendientes: «Estos importes están previstos y todavía no se han descontado de tu saldo. Registra cada pago cuando lo realices».
 - Revisión: «Guardar este plan no descuenta dinero. El saldo cambia cuando registras pagos, gastos, aportes de ahorro o ingresos».
 - Ahorro: «Una meta no descuenta dinero. Registrar un aporte reduce tu saldo actual; recuperarlo lo aumenta y no cuenta como ingreso nuevo».
+
+La fecha inicial de un movimiento usa hoy cuando pertenece al mes seleccionado; para otro mes usa su primer día. Cambiar de mes limpia importe, descripción, edición y deshacer para no arrastrar un movimiento del mes anterior. Abrir una edición conserva la fecha del movimiento elegido.

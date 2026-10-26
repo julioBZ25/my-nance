@@ -6,18 +6,27 @@ export function useAuthSession(client: SupabaseClient) {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
   useEffect(() => {
+    let active = true;
+    let revision = 0;
+    const initialization = client.auth.initialize();
     const { data } = client.auth.onAuthStateChange((event, next) => {
-      if (event === 'INITIAL_SESSION' && !next) {
-        const message = authCallbackMessage(window.location.href);
-        if (message) {
-          setError(message);
+      const currentRevision = ++revision;
+      const apply = () => {
+        if (!active || currentRevision !== revision) return;
+        if (event === 'INITIAL_SESSION') {
+          setError(next ? '' : authCallbackMessage(window.location.href, true));
           clearAuthCallbackError();
-        }
-      } else if (next || event === 'SIGNED_OUT') setError('');
-      setSession(next);
-      setReady(true);
+        } else if (next || event === 'SIGNED_OUT') setError('');
+        setSession(next);
+        setReady(true);
+      };
+      if (event === 'INITIAL_SESSION') void initialization.then(apply);
+      else apply();
     });
-    return () => data.subscription.unsubscribe();
+    return () => {
+      active = false;
+      data.subscription.unsubscribe();
+    };
   }, [client]);
   return { session, ready, error };
 }

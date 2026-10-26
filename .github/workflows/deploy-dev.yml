@@ -8,10 +8,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   deploy:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/develop-pe'
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    environment: dev
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

@@ -3,7 +3,7 @@
 ## Trabajo local
 
 - Usa pnpm y conserva `pnpm-lock.yaml`. No añadas lockfiles de npm o Yarn.
-- Mantén el proyecto local. No hagas push, publiques ni despliegues sin una petición explícita.
+- No hagas push, publiques ni despliegues sin una petición explícita. `main` es estable; `develop-pe` corresponde al Worker dev `my-nance-dev`. No despliegues `main` al ambiente dev.
 - No añadas comentarios de código salvo para explicar una regla no evidente, como la propuesta 50/30/20. Usa nombres claros y documentación para el resto.
 - Conserva la interfaz aprobada: Outfit, controles morados y navegación Inicio / Movimientos / Presupuesto.
 

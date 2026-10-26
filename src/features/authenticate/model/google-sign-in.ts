@@ -18,7 +18,7 @@ export async function signInWithGoogle(client: SupabaseClient) {
   );
   if (error) throw error;
 }
-export function authCallbackMessage(address: string) {
+export function authCallbackMessage(address: string, callbackComplete = false) {
   const url = new URL(address);
   const query = url.searchParams;
   const hash = new URLSearchParams(url.hash.slice(1));
@@ -33,8 +33,8 @@ export function authCallbackMessage(address: string) {
     return 'No se completó el acceso con Google. Puedes volver a intentarlo.';
   if (hash.has('access_token') || hash.has('refresh_token'))
     return 'Continúa con Google para completar el acceso de la invitación.';
-  if (query.has('code'))
-    return 'El enlace de acceso venció o se abrió en otro navegador. Vuelve a intentar con Google.';
+  if (callbackComplete && query.has('code'))
+    return 'No se completó el acceso. Vuelve a entrar con Google desde este navegador.';
   return '';
 }
 export function clearAuthCallbackError() {
@@ -53,9 +53,9 @@ export function clearAuthCallbackError() {
     'token_type',
     'type',
   ];
-  const hashHasError = names.some((name) => hash.has(name));
+  const hasAuthHashParameters = names.some((name) => hash.has(name));
   for (const name of [...names, 'code']) url.searchParams.delete(name);
-  if (hashHasError) {
+  if (hasAuthHashParameters) {
     for (const name of names) hash.delete(name);
     url.hash = hash.toString();
   }

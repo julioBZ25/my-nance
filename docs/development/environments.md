@@ -30,9 +30,9 @@ Los pendientes y borradores están en sessionStorage, separados por proyecto y u
 
 El repositorio es privado. Quality comprueba las capas, integridad del simulador, formato y ambas compilaciones. Un push no despliega la aplicación.
 
-Deploy dev es manual, solo desde `main`, y exige `build:dev`, que rechaza otro proyecto Supabase o una clave distinta del formato publishable. Configura las variables del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Son configuración pública del cliente, no credenciales administrativas.
+Deploy dev es manual, solo desde `develop-pe`, y exige `build:dev`, que rechaza otro proyecto Supabase o una clave distinta del formato publishable. Configura las variables del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Son configuración pública del cliente, no credenciales administrativas.
 
-Configura en el entorno dev de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción ni despliegue automático por push.
+Para el workflow manual de respaldo, configura en el repositorio privado de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción ni despliegue automático por push.
 
 En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. El despliegue dev está publicado y verificado en `https://my-nance-dev.jbzuloaga.workers.dev/`. La revisión de aplicación desplegada es `8f502459c7a4b8cb2432892c8d4220a2f2c8b356` y la versión de Cloudflare es `fabd9adc-e1fa-4f26-8d58-75ce8581ace7`.
 
@@ -47,3 +47,11 @@ Los datos financieros están protegidos por Auth y RLS. Un repositorio privado n
 Consulta [seguridad y consumo](security-and-costs.md).
 
 La verificación del despliegue confirmó HTTPS 200, carga del acceso en navegador, fuente publicada, fallback SPA y cabeceras CSP, nosniff, no-referrer y protección frente a iframes. No se creó un usuario ni se probó un ingreso con credenciales reales durante el despliegue.
+
+## Ramas
+
+`main` conserva la versión estable. `develop-pe` es la rama del ambiente dev y apunta al Worker existente `my-nance-dev`. Las correcciones de autenticación y fecha de movimientos se incorporan a ambas ramas.
+
+La vinculación automática se configura en Cloudflare Workers Builds con repositorio `julioBZ25/my-nance`, rama de despliegue `develop-pe`, instalación con pnpm, compilación `pnpm check:architecture && pnpm check:runtime && pnpm format:check && pnpm build:dev` y despliegue `pnpm exec wrangler deploy --env dev`. Se desactivan builds de otras ramas para evitar previews y consumo innecesario. Las variables de compilación `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` son las públicas de Supabase dev; no se añade el secreto de Google al build.
+
+El workflow de GitHub permanece manual como respaldo y rechaza `main`; no se usa un environment de GitHub para evitar depender de funciones no disponibles en el plan actual del repositorio privado. El despliegue nativo de Cloudflare no necesita copiar su token a GitHub. La asociación externa debe verificarse en el panel antes de considerarla activa.

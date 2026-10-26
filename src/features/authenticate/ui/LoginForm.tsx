@@ -50,6 +50,7 @@ export function LoginForm({
       await signInWithGoogle(client);
     } catch {
       setError('No pudimos abrir el acceso con Google. Vuelve a intentarlo.');
+    } finally {
       setBusy(false);
     }
   }
