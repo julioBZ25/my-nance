@@ -2,7 +2,7 @@
 
 ## Estado
 
-El código del acceso está preparado. El proveedor Google todavía necesita su cliente OAuth en Google Cloud y la configuración privada en Supabase antes de activarlo. La app publicada mantiene su acceso actual mientras esa configuración está pendiente.
+El propietario configuró las credenciales directamente en Supabase y habilitó Google. La consulta pública de Auth confirmó `external.google: true` y `disable_signup: true`; los endpoints de datos rechazan el acceso anónimo. La interfaz se publicó en Cloudflare dev (versión `b837f5c1-2016-41c5-97b5-a865334dd5e4`). Se verificó el botón y la redirección real al selector de cuentas de Google. Completar la autenticación con la cuenta del propietario todavía requiere su prueba interactiva.
 
 La pantalla consulta los métodos habilitados en Supabase. Cuando Google esté habilitado, muestra «Continuar con Google» y deja el acceso con contraseña como alternativa plegada. Si Google está deshabilitado, conserva el formulario actual. La consulta ocurre al abrir el acceso y al reintentar expresamente; no hay polling.
 
@@ -19,7 +19,7 @@ El retorno muestra un mensaje claro si el correo no tiene acceso, el usuario can
 ## Configuración del proveedor
 
 1. Usar un proyecto dedicado de Google Cloud, preferiblemente `my-nance-dev`. No vincular facturación ni activar APIs de datos o servicios de pago. El propietario autorizó la creación y el proyecto `my-nance-dev` ya existe en su cuenta Google `jbzuloaga@gmail.com`, sin organización. El panel de facturación confirmó que no tiene una cuenta vinculada.
-2. Configurar Google Auth Platform con marca My-nance dev, correo de soporte del propietario y audiencia externa de pruebas si corresponde. Los datos de marca y contacto están preparados en el asistente. La aceptación de la Política de Datos del Usuario de Google está pendiente del propietario; todavía no se ha creado el cliente OAuth ni copiado credenciales.
+2. Configurar Google Auth Platform con marca My-nance dev, correo de soporte del propietario y audiencia externa de pruebas si corresponde. El propietario aceptó expresamente la Política de Datos del Usuario de Google y la configuración de consentimiento quedó creada. Se guardaron únicamente los permisos no sensibles `openid`, `userinfo.email` y `userinfo.profile`. El propietario completó la creación del cliente y la entrada privada de credenciales en Supabase, sin compartirlas en el chat ni incorporarlas al repositorio.
 3. Crear un cliente OAuth de tipo aplicación web. Origen JavaScript: `https://my-nance-dev.jbzuloaga.workers.dev`. Retorno del proveedor: `https://lupblpcwfqwbkptgxmxq.supabase.co/auth/v1/callback`.
 4. Introducir Client ID y Client Secret directamente en Supabase > Authentication > Sign In / Providers > Google y habilitar ese proveedor. No pegar la credencial en el chat, el frontend, variables VITE ni GitHub. El propietario completa la entrada de esa credencial en el panel.
 5. Mantener Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y retorno permitido `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. Para probar OAuth local real deben autorizarse expresamente el origen y la ruta local; las pruebas automatizadas usan un proveedor simulado.
