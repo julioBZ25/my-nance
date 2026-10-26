@@ -192,7 +192,7 @@ function UserWorkspace({
   );
 }
 function AuthenticatedApplication({ client }: { client: SupabaseClient }) {
-  const { session, ready } = useAuthSession(client);
+  const { session, ready, error } = useAuthSession(client);
   if (!ready)
     return (
       <main className="auth-panel" role="status">
@@ -202,7 +202,7 @@ function AuthenticatedApplication({ client }: { client: SupabaseClient }) {
   if (!session)
     return (
       <>
-        <LoginForm client={client} />
+        <LoginForm client={client} authError={error} />
       </>
     );
   return (

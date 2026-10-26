@@ -11,6 +11,8 @@
 
 - [Seguridad y consumo](development/security-and-costs.md): permisos, límites, avisos y alcance del control de costes.
 
+- [Acceso con Google](development/google-login.md): configuración, invitados y verificación de OAuth.
+
 ## Producto
 
 - [Modelo financiero](product/financial-model.md): saldos, movimientos, presupuestos, ahorro y almacenamiento.

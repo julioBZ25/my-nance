@@ -134,3 +134,20 @@ button:disabled {
   overflow: auto;
   flex-shrink: 0;
 }
+
+.auth-panel .google-sign-in {
+  width: 100%;
+  background: white;
+  color: #1f1f1f;
+  border: 1px solid #747775;
+  font-weight: 600;
+  margin-top: 12px;
+}
+.password-access {
+  margin-top: 28px;
+}
+.password-access summary {
+  cursor: pointer;
+  color: #5d38c4;
+  margin-bottom: 20px;
+}

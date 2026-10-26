@@ -205,3 +205,26 @@ test('consumption warning boundaries include 70, 85, 95 and 100 percent', () => 
     'blocked',
   ]);
 });
+
+test('Google requests basic identity and never accepts an arbitrary redirect target', async () => {
+  const { googleSignInOptions, authCallbackMessage } =
+    await import('../src/features/authenticate');
+  const request = googleSignInOptions({
+    origin: 'https://my-nance-dev.jbzuloaga.workers.dev',
+    pathname: '/',
+  });
+  expect(request.options.redirectTo).toBe(
+    'https://my-nance-dev.jbzuloaga.workers.dev/',
+  );
+  expect(request.options.scopes).toBe('openid email profile');
+  expect(
+    authCallbackMessage(
+      'https://app.invalid/?error_code=signup_disabled&error_description=private',
+    ),
+  ).toContain('Pide al administrador');
+  expect(
+    authCallbackMessage(
+      'https://app.invalid/#error=access_denied&error_description=private',
+    ),
+  ).not.toContain('private');
+});
