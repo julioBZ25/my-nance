@@ -123,6 +123,7 @@ test('budget validation accepts an unfunded plan but rejects invalid dates', () 
 });
 
 async function load(page: Page, data: Store) {
+  await page.clock.install({ time: new Date('2026-10-25T17:00:00Z') });
   await page.goto('/');
   await page.evaluate(
     (d) => localStorage.setItem('mynance-demo-v1', JSON.stringify(d)),

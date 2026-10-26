@@ -33,3 +33,5 @@ Los resultados generados se guardan en `test-results/` y `playwright-report/`, e
 ## Acceso y sincronización
 
 `pnpm test:cloud` ejecuta el flujo web con servicios simulados. `tests/cloud-model.spec.ts`, incluido en `pnpm test:runtime`, comprueba serialización, recuperación, conflictos y umbrales. `pnpm check:cloud` verifica configuración y rechazo de acceso anónimo en el proyecto real; necesita `.env.local`. Las suites SQL de aislamiento y consumo se ejecutaron en dev con transacciones revertidas.
+
+Las regresiones financieras usan un reloj de navegador que inicia el 25 de octubre de 2026 y avanza normalmente. Así los escenarios fechados no dependen del día ni de la zona horaria del runner, y las animaciones y los identificadores temporales siguen funcionando.

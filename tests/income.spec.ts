@@ -17,6 +17,7 @@ async function register(page: Page, amount: string, date = '2026-10-25') {
     .click();
 }
 test.beforeEach(async ({ page }) => {
+  await page.clock.install({ time: new Date('2026-10-25T17:00:00Z') });
   await page.goto('/');
   await page
     .getByRole('button', { name: 'Explorar demo', exact: true })

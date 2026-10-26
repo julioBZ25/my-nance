@@ -92,6 +92,7 @@ test('savings recovery is a transfer and not additional income', () => {
   expect(after.balance - before.balance).toBe(40);
 });
 async function persisted(page: Page) {
+  await page.clock.install({ time: new Date('2026-10-25T17:00:00Z') });
   await page.goto('/');
   await page.evaluate(
     ({ key, data }) => localStorage.setItem(key, JSON.stringify(data)),
@@ -166,6 +167,7 @@ for (const platform of ['iPhone', 'Pixel 10']) {
 test('first use starts blank and only replaces the demo on reviewed save', async ({
   page,
 }) => {
+  await page.clock.install({ time: new Date('2026-10-25T17:00:00Z') });
   await page.goto('/');
   await expect(
     page.getByRole('button', { name: 'Explorar demo' }),

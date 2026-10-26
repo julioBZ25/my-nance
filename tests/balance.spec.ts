@@ -106,6 +106,7 @@ test('legacy salary data keeps its available balance and mode switches preserve 
   expect(remainingBalance(data, '2026-10')).toBe(2800);
 });
 async function openBlank(page: Page) {
+  await page.clock.install({ time: new Date('2026-10-25T17:00:00Z') });
   await page.goto('/');
   await page.evaluate(() =>
     localStorage.setItem(
