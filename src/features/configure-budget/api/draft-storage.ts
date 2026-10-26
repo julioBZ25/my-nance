@@ -1,3 +1,7 @@
+import {
+  type FinanceView,
+  isFinanceView,
+} from '../../../shared/config/navigation';
 import type { Cat } from '../../../entities/finance';
 export type BudgetDraft = {
   month: string;
@@ -11,7 +15,7 @@ export type BudgetDraft = {
   balanceDate: string;
   rebase: boolean;
   fresh: boolean;
-  view: string;
+  view: FinanceView;
 };
 export const draftKey = 'mynance-budget-draft-v2';
 export const readDraft = (): BudgetDraft | null => {
@@ -20,6 +24,7 @@ export const readDraft = (): BudgetDraft | null => {
     return d &&
       typeof d.month === 'string' &&
       Array.isArray(d.draft) &&
+      isFinanceView(d.view) &&
       ['salary', 'balance'].includes(d.mode)
       ? d
       : null;
@@ -56,6 +61,7 @@ export function createScopedDraftRepository(
         return value &&
           typeof value.month === 'string' &&
           Array.isArray(value.draft) &&
+          isFinanceView(value.view) &&
           ['salary', 'balance'].includes(value.mode)
           ? value
           : null;

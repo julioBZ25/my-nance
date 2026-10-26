@@ -22,15 +22,13 @@ El retorno muestra un mensaje claro si el correo no tiene acceso, el usuario can
 2. Configurar Google Auth Platform con marca My-nance dev, correo de soporte del propietario y audiencia externa de pruebas si corresponde. El propietario aceptó expresamente la Política de Datos del Usuario de Google y la configuración de consentimiento quedó creada. Se guardaron únicamente los permisos no sensibles `openid`, `userinfo.email` y `userinfo.profile`. El propietario completó la creación del cliente y la entrada privada de credenciales en Supabase, sin compartirlas en el chat ni incorporarlas al repositorio.
 3. Crear un cliente OAuth de tipo aplicación web. Origen JavaScript: `https://my-nance-dev.jbzuloaga.workers.dev`. Retorno del proveedor: `https://lupblpcwfqwbkptgxmxq.supabase.co/auth/v1/callback`.
 4. Introducir Client ID y Client Secret directamente en Supabase > Authentication > Sign In / Providers > Google y habilitar ese proveedor. No pegar la credencial en el chat, el frontend, variables VITE ni GitHub. El propietario completa la entrada de esa credencial en el panel.
-5. Mantener Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y retorno permitido `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. Para probar OAuth local real deben autorizarse expresamente el origen y la ruta local; las pruebas automatizadas usan un proveedor simulado.
+5. Mantener Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y retorno permitido `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. Para probar OAuth local real deben autorizarse expresamente el origen y la ruta local.
 6. Provisionar en Supabase los correos autorizados y, cuando Google lo requiera, añadirlos también como usuarios de prueba del cliente OAuth. El administrador gestiona las invitaciones desde el panel.
 7. Probar con una cuenta autorizada y otra no autorizada antes de retirar la alternativa de contraseña. No se activan registros públicos para facilitar este flujo.
 
 ## Verificación
 
-Las pruebas del navegador cubren el intercambio real del SDK con un proveedor simulado, comparan el desafío SHA-256 con el verificador PKCE, comprueban la carga de datos solo después de autenticar, el error de no invitado, retorno vencido, proveedor deshabilitado y recuperación de errores de consulta. La suite anterior de persistencia y aislamiento sigue aplicando.
-
-Una prueba real de Google requiere terminar la configuración externa y que el propietario elija su cuenta y autorice el consentimiento. No se considera verificado el acceso real por pasar las pruebas simuladas.
+Una prueba real de Google requiere terminar la configuración externa y que el propietario elija su cuenta y autorice el consentimiento.
 
 ## Referencias
 

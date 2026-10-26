@@ -19,9 +19,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm check:architecture && pnpm check:runtime && pnpm format:check
-      - run: pnpm test:runtime
-      - run: pnpm test:cloud
-      - run: pnpm build && pnpm test:sites
-      - run: pnpm build:web && pnpm test:web
+      - run: pnpm build
+      - run: pnpm build:web

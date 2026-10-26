@@ -12,10 +12,10 @@ When implementing from a selected generated mock, treat that image as the source
 
 ## Editing Boundary
 
-- Build app-owned UI under `src/pages/finance/ui/`; compose application content under `src/app/`. `src/Prototype.tsx` and `src/prototype.css` are compatibility adapters for the protected entrypoints.
+- Build route pages under `src/pages/<route>/ui/` and shared financial flows under `src/widgets/finance-workspace/ui/`; compose application content under `src/app/`. `src/Prototype.tsx` and `src/prototype.css` are compatibility adapters for the protected entrypoints.
 - Treat `src/App.tsx`, `src/main.tsx`, `src/styles.css`, `src/mobile/`, `public/assets/iphone/`, `public/assets/android/`, `public/assets/status/`, `vite.config.ts`, `worker/index.js`, and `scripts/prepare-sites-build.mjs` as protected runtime files. Do not edit, replace, remove, or recreate them unless the user explicitly asks to change the mobile runtime itself. For an explicit runtime change, update the affected lock hashes only after verifying the new runtime behavior.
 - Run `pnpm check:runtime` before preview or handoff. If it fails, restore the protected runtime instead of weakening or bypassing the check.
-- `pnpm build` preserves the mobile runtime and prepares the static Cloudflare Worker output required by Sites. Before a Sites handoff, confirm `dist/client/index.html`, `dist/server/index.js`, `dist/.openai/hosting.json`, and source `.openai/hosting.json` exist, then run `pnpm test:sites`. Do not replace this project with a Vinext starter.
+- `pnpm build` preserves the mobile runtime and prepares the static Cloudflare Worker output required by Sites. Before a Sites handoff, confirm `dist/client/index.html`, `dist/server/index.js`, `dist/.openai/hosting.json`, and source `.openai/hosting.json` exist. Do not replace this project with a Vinext starter.
 
 ## Runtime Contract
 

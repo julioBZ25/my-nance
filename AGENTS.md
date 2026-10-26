@@ -10,9 +10,11 @@
 ## Arquitectura
 
 - Sigue [la arquitectura FSD](docs/development/architecture.md).
-- Dependencias descendentes: `app → pages → features → entities → shared`. No crees capas vacías ni imports entre slices del mismo nivel.
+- Dependencias descendentes: `app → pages → widgets → features → entities → shared`. No crees capas vacías ni imports entre slices del mismo nivel.
 - Importa módulos externos a un slice mediante su API pública `index.ts`.
-- `src/pages/finance` compone las pantallas y su navegación; las operaciones reutilizables van en `features`; las reglas financieras y su persistencia, en `entities/finance`.
+- `src/pages` organiza una página por ruta. `src/widgets/finance-workspace` compone el contenedor financiero y los flujos compartidos, con las páginas inyectadas desde App; las operaciones reutilizables van en `features`; las reglas financieras y su persistencia, en `entities/finance`.
+- Usa nombres de carpetas y archivos de lógica en inglés y kebab-case; componentes React en PascalCase, páginas con sufijo Page y pantallas transitorias con sufijo Screen.
+- Usa las constantes y tipos de `shared/config/navigation`; conserva las URL públicas en español y los identificadores persistidos de los borradores.
 - Mantén las reglas y claves de persistencia descritas en [el modelo financiero](docs/product/financial-model.md).
 
 ## Runtime móvil
@@ -25,6 +27,6 @@ Usa los controles de entrada del runtime y conserva los gestos, el teclado y las
 
 ## Verificación
 
-Ejecuta `pnpm check:architecture`, `pnpm check:runtime`, `pnpm format:check`, `pnpm test:runtime`, `pnpm build` y `pnpm test:sites`. Consulta [las pruebas](docs/development/testing.md).
+Ejecuta `pnpm check:architecture`, `pnpm check:runtime`, `pnpm format:check`, `pnpm build` y `pnpm build:web`.
 
 Para verificar cambios de interfaz, inicia el servidor con pnpm, revisa la aplicación en el navegador integrado y entrega el enlace local. Comprueba iPhone y Pixel cuando cambien navegación, teclado o composición móvil.

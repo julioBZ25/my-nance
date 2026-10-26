@@ -7,6 +7,17 @@ export default defineConfig({
   plugins: [
     {
       name: 'native-controls',
+      configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+          const url = new URL(request.url || '/', 'http://localhost');
+          if (
+            request.headers.accept?.includes('text/html') &&
+            !url.pathname.includes('.')
+          )
+            request.url = `/web.html${url.search}`;
+          next();
+        });
+      },
       enforce: 'pre',
       resolveId(id, importer) {
         if (importer && id.startsWith('.')) {

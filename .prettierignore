@@ -1,7 +1,5 @@
 node_modules/
 dist/
-test-results/
-playwright-report/
 src/mobile/
 src/App.tsx
 src/main.tsx
@@ -12,6 +10,4 @@ worker/
 scripts/prepare-sites-build.mjs
 mobile-runtime.lock.json
 public/
-tests/runtime-fixture.*
-tests/mobile-runtime.spec.ts
 docs/development/mobile-runtime.md

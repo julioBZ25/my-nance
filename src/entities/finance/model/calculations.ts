@@ -18,7 +18,7 @@ export function checkpoint(data: Store, date: string, amount: number) {
     coveredTxIds: data.tx.filter((t) => t.date <= date).map((t) => t.id),
   };
 }
-export function remainingBalance(data: Store, month: string): number {
+function balanceLedger(data: Store, month: string) {
   const keys = Object.keys(data.months)
     .filter((k) => k <= month)
     .sort();
@@ -39,13 +39,22 @@ export function remainingBalance(data: Store, month: string): number {
         s + (data.months[k].mode === 'balance' ? 0 : data.months[k].income),
       0,
     );
-  const movements = data.tx
-    .filter(
-      (t) =>
-        t.date >= start && t.date.slice(0, 7) <= month && !covered.has(t.id),
-    )
-    .reduce((s, t) => s + (isCredit(t) ? t.amount : -t.amount), 0);
-  return cents((entry?.openingBalance || 0) + salary + movements);
+  const movements = data.tx.filter(
+    (t) => t.date >= start && t.date.slice(0, 7) <= month && !covered.has(t.id),
+  );
+  return { reference: (entry?.openingBalance || 0) + salary, movements };
+}
+export function remainingBalance(data: Store, month: string): number {
+  const ledger = balanceLedger(data, month);
+  return cents(
+    ledger.reference +
+      ledger.movements.reduce(
+        (sum, transaction) =>
+          sum +
+          (isCredit(transaction) ? transaction.amount : -transaction.amount),
+        0,
+      ),
+  );
 }
 export function savedBalance(data: Store, date: string, excludeId?: string) {
   return cents(
@@ -108,11 +117,39 @@ export function monthTotals(data: Store, month: string) {
   const balance = remainingBalance(data, month);
   const planned =
     current?.mode === 'balance' ? planTotal(cats) : current?.income || 0;
-  const planAvailable = planned + additional + recovered - spent - pending;
-  const available = cents(
+  const currentBalance = cents(
     current?.mode === 'balance'
-      ? Math.min(planAvailable, balance - pending)
-      : planAvailable,
+      ? balance
+      : planned + additional + recovered - spent,
+  );
+  const applied =
+    current?.mode === 'balance'
+      ? balanceLedger(data, month).movements.filter(
+          (transaction) => transaction.date.slice(0, 7) === month,
+        )
+      : tx;
+  const cashflow = applied.reduce(
+    (sum, transaction) => {
+      if (isIncome(transaction)) sum.additional += transaction.amount;
+      else if (transaction.kind === 'withdrawal')
+        sum.recovered += transaction.amount;
+      else if (
+        transaction.kind === 'saving' ||
+        cats.find((category) => category.id === transaction.category)?.kind ===
+          'saving'
+      )
+        sum.savings += transaction.amount;
+      else sum.expenses += transaction.amount;
+      return sum;
+    },
+    { additional: 0, recovered: 0, expenses: 0, savings: 0 },
+  );
+  const reference = cents(
+    currentBalance -
+      cashflow.additional -
+      cashflow.recovered +
+      cashflow.expenses +
+      cashflow.savings,
   );
   const shortfall = cents(
     Math.max(
@@ -132,7 +169,14 @@ export function monthTotals(data: Store, month: string) {
     additional: cents(additional),
     pending: cents(pending),
     balance,
-    available,
+    currentBalance,
+    cashflow: {
+      reference,
+      additional: cents(cashflow.additional),
+      recovered: cents(cashflow.recovered),
+      expenses: cents(cashflow.expenses),
+      savings: cents(cashflow.savings),
+    },
     expenses: cents(expenses),
     savings: cents(savings),
     recovered: cents(recovered),

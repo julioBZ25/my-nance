@@ -36,7 +36,7 @@ Los avisos son visibles en la app. No se configuraron correos, alertas externas 
 
 Cloudflare está preparado para servir assets estáticos directamente, sin lógica dinámica de la app ni servicios adicionales. La versión dev está desplegada en `https://my-nance-dev.jbzuloaga.workers.dev/`, con cabeceras de seguridad verificadas en la respuesta HTTPS. No se modificó el plan de Cloudflare ni se añadieron servicios de pago; no se ha auditado la facturación general de esa cuenta.
 
-Los jobs de GitHub Actions tienen un máximo de 10 minutos y Quality cancela ejecuciones anteriores de la misma rama. No se añaden ejecuciones programadas ni archivos de pruebas como artifacts remotos. Estos controles reducen consumo, pero no sustituyen las cuotas y presupuestos de facturación de GitHub.
+Los jobs de GitHub Actions tienen un máximo de 10 minutos y Quality cancela ejecuciones anteriores de la misma rama. No se añaden ejecuciones programadas. Estos controles reducen consumo, pero no sustituyen las cuotas y presupuestos de facturación de GitHub.
 
 ## Referencias
 

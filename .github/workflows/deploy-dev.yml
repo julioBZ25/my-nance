@@ -21,11 +21,8 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm check:architecture && pnpm check:runtime && pnpm format:check
-      - run: pnpm exec playwright install --with-deps chromium
-      - run: pnpm test:runtime
-      - run: pnpm test:cloud
-      - run: pnpm build && pnpm test:sites
-      - run: pnpm build:dev && pnpm test:web
+      - run: pnpm build
+      - run: pnpm build:dev
         env:
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}

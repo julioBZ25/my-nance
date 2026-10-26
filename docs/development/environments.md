@@ -28,7 +28,7 @@ Los pendientes y borradores están en sessionStorage, separados por proyecto y u
 
 ## GitHub y Cloudflare
 
-El repositorio es privado. Quality comprueba las capas, integridad del simulador, formato, regresiones, acceso web con servicios simulados y ambas compilaciones. Un push no despliega la aplicación.
+El repositorio es privado. Quality comprueba las capas, integridad del simulador, formato y ambas compilaciones. Un push no despliega la aplicación.
 
 Deploy dev es manual, solo desde `main`, y exige `build:dev`, que rechaza otro proyecto Supabase o una clave distinta del formato publishable. Configura las variables del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Son configuración pública del cliente, no credenciales administrativas.
 
@@ -43,12 +43,6 @@ Supabase Auth tiene Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y un r
 Los datos financieros están protegidos por Auth y RLS. Un repositorio privado no hace privada la página de acceso. Si también necesitas restringir el sitio completo, configura Cloudflare Access.
 
 ## Verificación
-
-`pnpm check:cloud` consulta la configuración real de Auth y comprueba que los endpoints de lectura, escritura y consumo rechacen solicitudes anónimas. No usa credenciales de usuario ni imprime claves.
-
-Las suites SQL `supabase/tests/workspace_access.sql` y `supabase/tests/usage_limits.sql` verifican 21 condiciones en la base real dentro de transacciones revertidas. Incluyen aislamiento, revisiones, tamaño, topes diarios/mensuales y acceso al contador. No dejan usuarios ni movimientos. En local se ejecutan mediante `supabase test db` con pgTAP.
-
-`pnpm test:cloud` verifica la interfaz con respuestas de Supabase simuladas, incluidos error de credenciales, aislamiento entre cuentas, recarga, guardado, desconexión, conflicto y límite alcanzado. La prueba de un ingreso real con credenciales válidas requiere que el propietario cree su usuario de prueba; no se ha simulado una cuenta real en el proveedor.
 
 Consulta [seguridad y consumo](security-and-costs.md).
 

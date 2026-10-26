@@ -1,3 +1,4 @@
+import { appPaths } from '../../../shared/config/navigation';
 import type { SupabaseClient } from '../../../shared/api/supabase';
 export function googleSignInOptions(
   location: Pick<Location, 'origin' | 'pathname'>,
@@ -5,7 +6,7 @@ export function googleSignInOptions(
   return {
     provider: 'google' as const,
     options: {
-      redirectTo: `${location.origin}${location.pathname}`,
+      redirectTo: `${location.origin}${location.pathname === appPaths.login ? appPaths.home : location.pathname}`,
       scopes: 'openid email profile',
       queryParams: { prompt: 'select_account' },
     },

@@ -1,6 +1,6 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
-import { CloudApplication } from './app/index';
+import { CloudApplication } from './app/cloud';
 import './prototype.css';
 import './app/styles/web.css';
 
