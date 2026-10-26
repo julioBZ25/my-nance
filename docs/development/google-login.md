@@ -18,8 +18,8 @@ El retorno muestra un mensaje claro si el correo no tiene acceso, el usuario can
 
 ## Configuración del proveedor
 
-1. Usar un proyecto dedicado de Google Cloud, preferiblemente `my-nance-dev`. No vincular facturación ni activar APIs de datos o servicios de pago. La creación del proyecto requiere autorización explícita del propietario.
-2. Configurar Google Auth Platform con marca My-nance dev, correo de soporte del propietario y audiencia externa de pruebas si corresponde. El propietario debe revisar y aceptar las políticas que Google solicite.
+1. Usar un proyecto dedicado de Google Cloud, preferiblemente `my-nance-dev`. No vincular facturación ni activar APIs de datos o servicios de pago. El propietario autorizó la creación y el proyecto `my-nance-dev` ya existe en su cuenta Google `jbzuloaga@gmail.com`, sin organización. El panel de facturación confirmó que no tiene una cuenta vinculada.
+2. Configurar Google Auth Platform con marca My-nance dev, correo de soporte del propietario y audiencia externa de pruebas si corresponde. Los datos de marca y contacto están preparados en el asistente. La aceptación de la Política de Datos del Usuario de Google está pendiente del propietario; todavía no se ha creado el cliente OAuth ni copiado credenciales.
 3. Crear un cliente OAuth de tipo aplicación web. Origen JavaScript: `https://my-nance-dev.jbzuloaga.workers.dev`. Retorno del proveedor: `https://lupblpcwfqwbkptgxmxq.supabase.co/auth/v1/callback`.
 4. Introducir Client ID y Client Secret directamente en Supabase > Authentication > Sign In / Providers > Google y habilitar ese proveedor. No pegar la credencial en el chat, el frontend, variables VITE ni GitHub. El propietario completa la entrada de esa credencial en el panel.
 5. Mantener Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y retorno permitido `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. Para probar OAuth local real deben autorizarse expresamente el origen y la ruta local; las pruebas automatizadas usan un proveedor simulado.
