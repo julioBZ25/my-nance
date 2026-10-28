@@ -16,3 +16,11 @@ supabase/.branches/
 .DS_Store
 
 .pnpm-store/
+
+AGENTS.md
+AGENTS.override.md
+CLAUDE.md
+.agents/
+.codex/
+.claude/
+.openai/

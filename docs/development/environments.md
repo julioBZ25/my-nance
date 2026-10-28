@@ -4,7 +4,7 @@
 
 `pnpm dev` abre el simulador protegido: demo, datos locales y compilación en `dist/client`. `pnpm dev:web` abre `/web.html` sin marco ni teclado simulado. La entrada web usa Supabase Auth, requiere URL y clave publishable y se distribuye en `dist/web/index.html`.
 
-La versión web no entra en modo local si falta configuración o falla la carga. No importa datos de la demo. Un usuario nuevo empieza sin meses ni movimientos.
+El primer acceso web requiere Google e internet. Después permite elegir Local o Cloud; no abre una demo si falla una carga. Al elegir Local por primera vez consulta Supabase y copia sus datos a IndexedDB. Las reaperturas locales no descargan la nube. Consulta [guardado local y cloud](local-storage.md).
 
 ## Supabase dev
 
@@ -12,11 +12,11 @@ La versión web no entra en modo local si falta configuración o falla la carga.
 - Referencia `lupblpcwfqwbkptgxmxq`, región São Paulo (`sa-east-1`).
 - El proyecto original `my-nance` permanece separado.
 - Plan Free confirmado al configurar la integración. No se contrataron ampliaciones.
-- Registro público y acceso anónimo desactivados. Email/contraseña habilitado.
+- Registro público y acceso anónimo desactivados. La interfaz usa Google; la configuración administrativa puede conservar otros métodos de Auth.
 
 La URL y la clave publishable están en `.env.local`, ignorado por Git. Usa `.env.example` como guía para otro equipo. Nunca incluyas claves secretas, service_role, contraseñas ni tokens administrativos en variables `VITE_*`.
 
-Para ingresar, el administrador crea un usuario de prueba con correo y contraseña desde Auth > Users del proyecto dev. El usuario introduce sus credenciales en la app. Este flujo no requiere enviar correos desde la aplicación. No se creó una contraseña inicial ni una cuenta compartida. El alta y la gestión de contraseñas siguen en el panel administrativo durante dev; no hay recuperación de contraseña en la interfaz.
+Para ingresar a dev, el administrador invita o habilita la cuenta y la persona continúa con Google desde la interfaz. La configuración del proveedor y de los retornos se documenta en [acceso con Google](google-login.md). No se comparten contraseñas ni credenciales administrativas.
 
 Las migraciones locales coinciden con el historial remoto. Para reproducirlas en otra instancia, enlaza la CLI al proyecto correcto, revisa `supabase db push --dry-run` y aplica `supabase db push`. Descubre los comandos con `--help`. No vuelvas a aplicar manualmente migraciones ya registradas.
 
@@ -28,17 +28,17 @@ Los pendientes y borradores están en sessionStorage, separados por proyecto y u
 
 ## GitHub y Cloudflare
 
-El repositorio es privado. Quality comprueba las capas, integridad del simulador, formato y ambas compilaciones. Un push no despliega la aplicación.
+El repositorio es privado. Quality comprueba las capas, integridad del simulador, formato y ambas compilaciones. Los pushes a `develop-pe` activan Cloudflare Workers Builds; el workflow de GitHub Deploy dev permanece manual como respaldo.
 
 Deploy dev es manual, solo desde `develop-pe`, y exige `build:dev`, que rechaza otro proyecto Supabase o una clave distinta del formato publishable. Configura las variables del repositorio `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`. Son configuración pública del cliente, no credenciales administrativas.
 
-Para el workflow manual de respaldo, configura en el repositorio privado de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción ni despliegue automático por push.
+Para el workflow manual de respaldo, configura en el repositorio privado de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción. El despliegue automático de dev se realiza desde Workers Builds, descrito en Ramas.
 
-En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. El despliegue dev está publicado y verificado en `https://my-nance-dev.jbzuloaga.workers.dev/`. La revisión de aplicación desplegada es `8f502459c7a4b8cb2432892c8d4220a2f2c8b356` y la versión de Cloudflare es `fabd9adc-e1fa-4f26-8d58-75ce8581ace7`.
+En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. El despliegue dev está publicado y verificado en `https://my-nance-dev.jbzuloaga.workers.dev/`. La revisión vigente se consulta en el historial de Cloudflare Builds; no se fija un identificador histórico como versión actual en esta documentación.
 
 La sesión local de Wrangler está activa mediante OAuth, con permisos de lectura de cuenta/usuario y escritura de scripts/rutas de Workers. No se copiaron credenciales OAuth al repositorio ni a GitHub. El despliegue manual desde el equipo está validado; el workflow de GitHub sigue necesitando los secretos de Cloudflare indicados arriba.
 
-Supabase Auth tiene Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y un retorno permitido exacto `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. El registro público sigue cerrado. El alta y la gestión de contraseñas continúan en el panel administrativo durante dev.
+Supabase Auth tiene Site URL `https://my-nance-dev.jbzuloaga.workers.dev` y un retorno permitido exacto `https://my-nance-dev.jbzuloaga.workers.dev/`, sin comodines. El registro público sigue cerrado. La gestión de usuarios y proveedores continúa en el panel administrativo durante dev.
 
 Los datos financieros están protegidos por Auth y RLS. Un repositorio privado no hace privada la página de acceso. Si también necesitas restringir el sitio completo, configura Cloudflare Access.
 
