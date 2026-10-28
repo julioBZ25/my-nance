@@ -15,7 +15,8 @@ export function StorageChoice({
         <h2>En este dispositivo · Gratis</h2>
         <p>
           Tus registros financieros se guardan en este navegador. Después del
-          primer acceso puedes usarlo sin conexión.
+          primer acceso puedes usarlo sin conexión. Si tu cuenta ya tiene
+          registros, descargaremos su última copia antes de empezar.
         </p>
         <p className="hint">
           No podremos recuperarlos si se elimina el almacenamiento o pierdes el

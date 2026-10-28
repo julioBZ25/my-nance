@@ -58,12 +58,14 @@ export function FinanceFlowContent({
   const { view, back } = shell;
   return (
     <>
-      <header className="sub-header">
-        <button aria-label="Volver" onClick={back}>
-          <ArrowLeftIcon />
-        </button>
-        <span>My-nance</span>
-      </header>
+      {!(shell.webNavigation && view === financeViews.settings) && (
+        <header className="sub-header">
+          <button aria-label="Volver" onClick={back}>
+            <ArrowLeftIcon />
+          </button>
+          <span>My-nance</span>
+        </header>
+      )}
       {view === financeViews.transaction && (
         <TransactionScreen {...screens.TransactionScreen} />
       )}

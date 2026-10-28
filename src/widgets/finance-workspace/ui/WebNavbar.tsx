@@ -37,7 +37,7 @@ export function WebNavbar({
           select(financeTabs.home);
         }}
       >
-        My-nance<span>Finanzas personales</span>
+        My-nance
       </a>
       <nav aria-label="Navegación principal">
         {links.map(({ label, href, Icon }) => (

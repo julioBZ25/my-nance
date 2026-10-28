@@ -11,6 +11,7 @@ export type WorkspaceServices = {
   configured: boolean;
   initialMonth: string;
   storagePanel?: ReactNode;
+  accountPanel?: ReactNode;
   cloud: boolean;
   routing?: {
     read: () => { tab: FinanceTab; view: FinanceView };

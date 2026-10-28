@@ -14,7 +14,7 @@ export function AuthGate({
   children,
 }: {
   client: SupabaseClient;
-  children: (userId: string) => ReactNode;
+  children: (userId: string, email?: string) => ReactNode;
 }) {
   const { session, ready, error, path } = useAuthRoute(client);
   if (!ready)
@@ -42,5 +42,5 @@ export function AuthGate({
         <LoginPage client={client} error={error} />
       </AsyncView>
     );
-  return children(session.user.id);
+  return children(session.user.id, session.user.email);
 }

@@ -23,12 +23,19 @@ La implementación está en `src/entities/finance/api/indexed-db-repository.ts` 
 
 ## Cambio desde el perfil
 
-`features/choose-storage` contiene preferencias, copy y transferencias. App compone las dependencias y entrega el panel al perfil, sin imports ascendentes ni dependencias entre features.
+`features/choose-storage` contiene preferencias, copy y transferencias. App compone las dependencias y entrega el panel al perfil, sin imports ascendentes ni dependencias entre features. No se mezclan registros: cada transferencia reemplaza el destino completo y conserva el origen.
 
-- Activar muestra confirmación y un resumen de registros. Requiere sesión válida y conexión. Consulta cloud, bloquea si ya contiene movimientos o presupuestos y usa su revisión para evitar sobrescribir cambios concurrentes. Solo después de guardar cambia el modo. La copia local permanece.
-- Desactivar exige no tener sincronizaciones pendientes. Primero escribe el estado cloud actual en IndexedDB y después cambia a Local. No borra datos de Supabase.
-- Si la sesión del espacio local recordado necesita verificarse, se abre el acceso. Una vez dentro, el usuario vuelve a confirmar la carga.
-- Volver a activar con registros cloud existentes sigue bloqueado: no se implementan mezcla ni reemplazo en esta versión.
+- Primera elección de Local: requiere conexión, consulta la última copia cloud y la guarda en IndexedDB antes de activar el modo. Si cloud está vacío, inicia vacío. Si ya hay datos locales, pide confirmación para reemplazarlos; si falla la consulta no abre un espacio vacío como alternativa.
+- Reabrir un espacio ya Local: no consulta ni descarga cloud; conserva los cambios locales y permite uso offline.
+- Cloud → Local: exige no tener cambios pendientes de sincronización. Tras la confirmación descarga de nuevo Supabase, reemplaza la copia local, elimina el borrador local antiguo y cambia el modo. La nube no se modifica.
+- Local → Cloud: muestra que se reemplazará el destino por completo. Conserva la revisión de origen dentro del mismo registro IndexedDB que los datos. Si cloud difiere de esa revisión, o la copia local antigua no tiene referencia, pide una segunda confirmación. Un destino vacío no necesita esa segunda confirmación.
+- La segunda confirmación autoriza una revisión concreta. Se consulta otra vez antes de guardar y la RPC existente compara `expected_revision` en el servidor. Si cambia mientras tanto, pide nueva confirmación; nunca reintenta sobrescrituras automáticamente.
+- Tras la carga actualiza la referencia local y elimina el borrador cloud antiguo. Cambia a Cloud solo tras completar el guardado. Si falla, no elimina la copia local ni activa el destino.
+- La comprobación de revisión local impide escribir encima de cambios de otra pestaña. Las transferencias usan puertos inyectables para revisar el flujo con una nube simulada, sin tocar datos reales.
+
+Las bases existentes admiten el campo opcional `cloudRevision` sin cambiar su estructura ni borrar datos. Los dos almacenes no comparten una transacción: si el servidor confirma una carga pero se pierde la respuesta o falla la actualización de metadatos local, se conserva Local y el siguiente intento volverá a consultar y confirmar la nube.
+
+El modo es por cuenta y navegador; otro dispositivo puede continuar usando su propia copia. No hay reconciliación, mezcla ni eliminación del origen. El control de revisiones protege únicamente el momento de la transferencia; otras sesiones pueden continuar haciendo cambios después.
 
 ## Apertura sin conexión
 
@@ -40,6 +47,6 @@ Se solicita persistencia del navegador al elegir Local, pero puede rechazarse. B
 
 ## Comprobación manual
 
-Con una identidad ficticia aislada se completó el presupuesto, se recargó la página y se comprobó que IndexedDB conserva el saldo. Se detuvo el servidor y se abrió de nuevo el perfil desde caché; se registró un ingreso adicional sin servidor y el saldo pasó de 4000 a 4100. Se revisó la confirmación del switch sin transmitir datos a ninguna cuenta real. La verificación temporal no forma parte del repositorio.
+Se comprobaron once casos desde el navegador con IndexedDB real y un remoto simulado inyectado: descarga inicial con revisión, conservación de la referencia al editar, carga con revisión compartida, bloqueo ante cambios cloud, rechazo de confirmación antigua, reemplazo aprobado, conservación local ante fallo de red, confirmación al encontrar datos locales, reemplazo por cloud vacío, conflicto CAS durante la carga y rechazo de escrituras de una pestaña antigua. No se enviaron datos financieros a cuentas reales y la herramienta temporal se retiró del proyecto.
 
-El acceso OAuth real y las transferencias a una cuenta remota no se ejecutaron en esta comprobación. Se mantienen las políticas RLS y RPC existentes; no se modificó la configuración remota ni se publicó el cambio.
+También se comprobó el perfil móvil, la confirmación del switch y el registro local tras detener el servidor. El acceso OAuth real y las transferencias a una cuenta remota no se ejecutaron en esta comprobación. Se mantienen RLS, límites de uso y la RPC de revisión existentes, sin cambios remotos ni publicación.

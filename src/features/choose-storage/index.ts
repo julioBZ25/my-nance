@@ -9,4 +9,16 @@ export {
 } from './model/storage-preferences';
 export type { StorageMode } from './model/storage-preferences';
 
-export { uploadLocalFinance, copyCloudFinance } from './api/transfer-storage';
+export {
+  uploadLocalFinance,
+  copyCloudFinance,
+  ReplacementRequired,
+  createStorageTransfer,
+} from './api/transfer-storage';
+
+export {
+  rememberDisplayEmail,
+  readDisplayEmail,
+} from './model/storage-preferences';
+
+export { ReplacementNotice } from './ui/ReplacementNotice';

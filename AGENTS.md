@@ -39,3 +39,7 @@ Para verificar cambios de interfaz, inicia el servidor con pnpm, revisa la aplic
 - Se permiten comentarios breves al configurar y usar IndexedDB, solicitados para aprendizaje.
 
 - La web usa navbar superior con Inicio / Movimientos / Presupuesto y acceso a cuenta, también en pantallas pequeñas. La barra inferior pertenece solo al simulador móvil.
+
+- Prioriza móvil: encabezado único y compacto, marca y perfil en una fila y rutas debajo. Estado de guardado y cierre de sesión pertenecen al perfil; globalmente solo avisos de guardado pendiente o error.
+
+- Al cambiar Local/Cloud copia el estado completo, sin unir registros. Primera elección Local descarga Supabase; reaperturas locales no descargan. Conserva `cloudRevision` y pide confirmación adicional si la nube cambió antes de reemplazarla. Usa la RPC con revisión esperada.

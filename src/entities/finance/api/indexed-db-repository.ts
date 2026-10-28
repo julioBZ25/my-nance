@@ -1,7 +1,8 @@
+import type { CloudSnapshot } from './supabase-repository';
 import type { FinanceRepository, Store } from '../model/types';
 import { assertFinanceStore } from '../model/validate-store';
 
-type RecordData = { data: Store; revision: number };
+type RecordData = { data: Store; revision: number; cloudRevision?: number };
 export async function openLocalFinance(namespace: string) {
   // Cada cuenta tiene su propia base; la versión controla cambios de estructura.
   const db = await new Promise<IDBDatabase>((resolve, reject) => {
@@ -38,45 +39,64 @@ export async function openLocalFinance(namespace: string) {
       );
     let current: Store = record?.data ?? { months: {}, tx: [], personal: true };
     let revision = record?.revision ?? 0;
+    let cloudRevision = record?.cloudRevision;
+    if (
+      cloudRevision !== undefined &&
+      (!Number.isSafeInteger(cloudRevision) || cloudRevision < 0)
+    )
+      throw new Error('La referencia de nube local es inválida.');
     assertFinanceStore(current);
+    function save(data: Store, sourceRevision = cloudRevision) {
+      assertFinanceStore(data);
+      return new Promise<void>((resolve, reject) => {
+        // La transacción confirma el guardado completo y evita sobrescribir otra pestaña.
+        const tx = db.transaction('finance', 'readwrite');
+        const store = tx.objectStore('finance');
+        const request = store.get('workspace');
+        let conflict = false;
+        request.onsuccess = () => {
+          if ((request.result?.revision ?? 0) !== revision) {
+            conflict = true;
+            tx.abort();
+            return;
+          }
+          store.put(
+            { data, revision: revision + 1, cloudRevision: sourceRevision },
+            'workspace',
+          );
+        };
+        tx.oncomplete = () => {
+          current = data;
+          cloudRevision = sourceRevision;
+          revision++;
+          resolve();
+        };
+        tx.onabort = () =>
+          reject(
+            new Error(
+              conflict
+                ? 'Otra pestaña modificó tus datos. Recarga antes de continuar.'
+                : tx.error?.name === 'QuotaExceededError'
+                  ? 'No hay espacio para guardar. Libera espacio y reintenta.'
+                  : 'No se pudo guardar en este dispositivo. Conserva esta pestaña y reintenta.',
+            ),
+          );
+        tx.onerror = () => {};
+      });
+    }
     const repository: FinanceRepository = {
       load: () => current,
-      save(data) {
-        assertFinanceStore(data);
-        return new Promise<void>((resolve, reject) => {
-          // La transacción confirma el guardado completo y evita sobrescribir otra pestaña.
-          const tx = db.transaction('finance', 'readwrite');
-          const store = tx.objectStore('finance');
-          const request = store.get('workspace');
-          let conflict = false;
-          request.onsuccess = () => {
-            if ((request.result?.revision ?? 0) !== revision) {
-              conflict = true;
-              tx.abort();
-              return;
-            }
-            store.put({ data, revision: revision + 1 }, 'workspace');
-          };
-          tx.oncomplete = () => {
-            current = data;
-            revision++;
-            resolve();
-          };
-          tx.onabort = () =>
-            reject(
-              new Error(
-                conflict
-                  ? 'Otra pestaña modificó tus datos. Recarga antes de continuar.'
-                  : tx.error?.name === 'QuotaExceededError'
-                    ? 'No hay espacio para guardar. Libera espacio y reintenta.'
-                    : 'No se pudo guardar en este dispositivo. Conserva esta pestaña y reintenta.',
-              ),
-            );
-          tx.onerror = () => {};
-        });
-      },
+      save: (data) => save(data),
     };
-    return { repository, close: () => db.close() };
+    return {
+      repository,
+      getRevision: () => revision,
+      getCloudRevision: () => cloudRevision,
+      replaceFromCloud: (snapshot: CloudSnapshot) =>
+        save(snapshot.data, snapshot.revision),
+      markUploaded: (revision: number) => save(current, revision),
+      close: () => db.close(),
+    };
   } catch (error) {
     db.close();
     throw error;

@@ -6,15 +6,17 @@ export function SettingsPage(props: SettingsPageProps) {
   return (
     <>
       <div className="page-heading">
-        <h1>Tu espacio.</h1>
-        <p>
-          My-nance ·{' '}
-          {props.storagePanel || cloud
-            ? 'Tu cuenta'
-            : 'Prototipo de demostración'}
-        </p>
+        <h1>{props.storagePanel ? 'Mi perfil' : 'Tu espacio.'}</h1>
+        {!props.storagePanel && (
+          <p>My-nance · {cloud ? 'Tu cuenta' : 'Prototipo de demostración'}</p>
+        )}
       </div>
-      {props.storagePanel}
+      {props.storagePanel && (
+        <section className="profile-section">
+          <h2>Almacenamiento</h2>
+          {props.storagePanel}
+        </section>
+      )}
       {!props.storagePanel && (
         <div className="demo-note">
           <strong>
@@ -33,9 +35,11 @@ export function SettingsPage(props: SettingsPageProps) {
           </p>
         </div>
       )}
-      <button className="primary" onClick={changeSituation}>
-        Configurar mi presupuesto
-      </button>
+      {!props.storagePanel && (
+        <button className="primary" onClick={changeSituation}>
+          Configurar mi presupuesto
+        </button>
+      )}
       {!cloud && !personal && (
         <button
           className="secondary"
@@ -44,14 +48,26 @@ export function SettingsPage(props: SettingsPageProps) {
           Empezar con mis datos
         </button>
       )}
-      <button className="secondary" onClick={exportCSV}>
-        <DownloadIcon />
-        Exportar movimientos CSV
-      </button>
-      <p className="hint">
-        Para probar otro mes, selecciónalo desde el inicio. Los presupuestos
-        anteriores permanecen guardados.
-      </p>
+      <section className={props.storagePanel ? 'profile-section' : undefined}>
+        {props.storagePanel && (
+          <>
+            <h2>Datos</h2>
+            <p className="hint">
+              Descarga tus movimientos para consultarlos en una hoja de cálculo.
+            </p>
+          </>
+        )}
+        <button className="secondary" onClick={exportCSV}>
+          <DownloadIcon />
+          Exportar movimientos CSV
+        </button>
+      </section>
+      {props.accountPanel && (
+        <section className="profile-section">
+          <h2>Cuenta</h2>
+          {props.accountPanel}
+        </section>
+      )}
       {!cloud && !personal && (
         <button
           className="delete-btn"

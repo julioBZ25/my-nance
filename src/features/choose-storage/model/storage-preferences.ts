@@ -27,3 +27,18 @@ export function rememberLocalUser(userId: string) {
 export function forgetLocalUser() {
   localStorage.removeItem(`mynance:${project}:local-user`);
 }
+
+export function rememberDisplayEmail(userId: string, email: string) {
+  try {
+    localStorage.setItem(`mynance:${project}:${userId}:display-email`, email);
+  } catch {}
+}
+export function readDisplayEmail(userId: string) {
+  try {
+    return (
+      localStorage.getItem(`mynance:${project}:${userId}:display-email`) || ''
+    );
+  } catch {
+    return '';
+  }
+}

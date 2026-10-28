@@ -57,6 +57,7 @@ export function useFinanceWorkspace(services?: WorkspaceServices) {
     actions,
     webNavigation: !!services?.routing,
     storagePanel: services?.storagePanel,
+    accountPanel: services?.accountPanel,
     personal: !!store.data.personal,
     cloud: !!services?.cloud,
     hasCurrentMonth: !!selected.current,

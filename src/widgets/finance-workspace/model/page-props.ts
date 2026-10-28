@@ -39,6 +39,7 @@ export function createPageProps(context: WorkspaceContext) {
     },
     SettingsPage: {
       storagePanel: context.storagePanel,
+      accountPanel: context.accountPanel,
       cloud: context.cloud,
       personal: context.personal,
       go: context.navigation.go,

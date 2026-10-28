@@ -19,13 +19,16 @@ export function StoragePanel({
     <section className="demo-note">
       <label className="storage-switch">
         <span>Guardar en la nube</span>
-        <input
-          type="checkbox"
-          role="switch"
-          checked={cloud}
-          disabled={disabled || !online}
-          onChange={() => setConfirm(true)}
-        />
+        <span className="switch-control">
+          <input
+            type="checkbox"
+            role="switch"
+            checked={cloud}
+            disabled={disabled || !online}
+            onChange={() => setConfirm(true)}
+          />
+          <span className="switch-track" aria-hidden="true" />
+        </span>
       </label>
       <strong>
         {cloud ? 'Guardado en la nube' : 'Guardado en este dispositivo'}
@@ -52,8 +55,8 @@ export function StoragePanel({
           </h3>
           <p>
             {cloud
-              ? 'Guardaremos una copia local actualizada y detendremos la sincronización. Tus datos en la nube permanecerán allí.'
-              : 'Cargaremos tus registros a tu cuenta. Después, los nuevos cambios se guardarán en la nube. Conservaremos la copia local. Si tu cuenta ya tiene registros, no los reemplazaremos.'}
+              ? 'Descargaremos la última copia de tu cuenta y reemplazaremos los registros de este navegador. Después, los cambios se guardarán solo aquí. La nube permanecerá intacta.'
+              : 'Reemplazaremos los registros de tu cuenta por los de este dispositivo. Después, los nuevos cambios se guardarán en la nube. Conservaremos la copia local. Si la nube cambió desde la última copia, te pediremos otra confirmación.'}
           </p>
           {summary && <p>{summary}</p>}
           <button
@@ -64,7 +67,7 @@ export function StoragePanel({
               change();
             }}
           >
-            {cloud ? 'Guardar copia y continuar' : 'Cargar y activar'}
+            {cloud ? 'Descargar y usar aquí' : 'Cargar y usar la nube'}
           </button>
           <button
             className="secondary"

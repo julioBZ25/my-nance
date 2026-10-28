@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { type NavigateFinance } from '../../../shared/config/navigation';
 export interface SettingsPageProps {
   storagePanel?: ReactNode;
+  accountPanel?: ReactNode;
   cloud: boolean;
   personal: boolean;
   go: NavigateFinance;

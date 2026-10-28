@@ -3,7 +3,6 @@ import {
   StoragePanel,
   forgetLocalUser,
 } from '../../../features/choose-storage';
-import type { Store } from '../../../entities/finance';
 import type { SupabaseClient } from '../../../shared/api/supabase';
 import { useSignOut } from '../../../features/authenticate';
 import {
@@ -19,12 +18,14 @@ export function ConnectedWorkspace({
   reload,
   deactivate,
   online,
+  email,
 }: {
   client: SupabaseClient;
   loaded: LoadedWorkspace;
   reload: () => void;
-  deactivate: (data: Store) => Promise<void>;
+  deactivate: () => Promise<void>;
   online: boolean;
+  email?: string;
 }) {
   const { sync, services } = loaded;
   const [switching, setSwitching] = useState(false);
@@ -34,7 +35,7 @@ export function ConnectedWorkspace({
     setSwitching(true);
     setModeError('');
     try {
-      await deactivate(sync.repository.load());
+      await deactivate();
     } catch {
       setModeError('No pudimos guardar la copia local. Continuas en la nube.');
     } finally {
@@ -51,31 +52,41 @@ export function ConnectedWorkspace({
   });
   return (
     <div className="cloud-shell">
-      <SyncStatusPanel
-        recovery={recovery}
-        actions={
-          <button
-            disabled={recovery.hasPending || signOut.busy || switching}
-            onClick={() => void signOut.submit()}
-          >
-            Cerrar sesión
-          </button>
-        }
-      />
-      {signOut.error && <p role="alert">{signOut.error}</p>}
-      <UsagePanel client={client} refreshKey={sync.getRevision()} />
+      {recovery.state.status !== 'saved' && (
+        <SyncStatusPanel recovery={recovery} />
+      )}
       <div className="cloud-finance" inert={switching}>
         <FinanceApplication
           services={{
             ...services,
+            accountPanel: (
+              <>
+                {email && <p className="account-email">{email}</p>}
+                <button
+                  className="secondary account-signout"
+                  disabled={recovery.hasPending || signOut.busy || switching}
+                  onClick={() => void signOut.submit()}
+                >
+                  Cerrar sesión
+                </button>
+                <p className="hint">
+                  Tus registros permanecerán guardados en tu cuenta.
+                </p>
+                {signOut.error && <p role="alert">{signOut.error}</p>}
+              </>
+            ),
             storagePanel: (
-              <StoragePanel
-                cloud
-                online={online}
-                disabled={switching || recovery.hasPending}
-                change={() => void switchToLocal()}
-                error={modeError}
-              />
+              <>
+                {' '}
+                <StoragePanel
+                  cloud
+                  online={online}
+                  disabled={switching || recovery.hasPending}
+                  change={() => void switchToLocal()}
+                  error={modeError}
+                />
+                <UsagePanel client={client} refreshKey={sync.getRevision()} />
+              </>
             ),
           }}
         />

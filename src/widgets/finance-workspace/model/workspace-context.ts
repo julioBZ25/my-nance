@@ -14,6 +14,7 @@ export type WorkspaceContext = {
   budget: ReturnType<typeof useBudgetController>;
   personal: boolean;
   storagePanel?: ReactNode;
+  accountPanel?: ReactNode;
   cloud: boolean;
   webNavigation: boolean;
   hasCurrentMonth: boolean;

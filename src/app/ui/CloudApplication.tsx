@@ -66,12 +66,13 @@ export function CloudApplication() {
       );
     return (
       <AuthGate client={client}>
-        {(userId) => (
+        {(userId, email) => (
           <StorageWorkspace
             key={userId}
             client={client}
             userId={userId}
             authenticated
+            email={email}
             online={online}
             requireAuth={exit}
             exit={() => {

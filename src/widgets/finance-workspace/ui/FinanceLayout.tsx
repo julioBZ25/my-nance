@@ -54,15 +54,17 @@ export function FinanceLayout({
               {notice}
             </p>
           )}
-          <p className="demo-footer">
-            {fresh && isBudgetView(view)
-              ? 'Configuración sin guardar'
-              : cloud
-                ? 'Cuenta en la nube · revisa el estado de sincronización'
-                : personal
-                  ? 'Guardado en este navegador'
-                  : 'Vista previa · datos de demostración'}
-          </p>
+          {!shell.webNavigation && (
+            <p className="demo-footer">
+              {fresh && isBudgetView(view)
+                ? 'Configuración sin guardar'
+                : cloud
+                  ? 'Cuenta en la nube · revisa el estado de sincronización'
+                  : personal
+                    ? 'Guardado en este navegador'
+                    : 'Vista previa · datos de demostración'}
+            </p>
+          )}
         </main>
       </MobileScroll>
       {!shell.webNavigation && view === financeViews.main && (
