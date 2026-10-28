@@ -454,3 +454,28 @@ button:disabled {
   outline: 2px solid #8058f5;
   outline-offset: 3px;
 }
+
+.web-workspace .field {
+  min-inline-size: 0;
+}
+.web-workspace .field input,
+.web-workspace .field select {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.web-workspace input[type='date'] {
+  display: block;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  -webkit-appearance: none;
+  appearance: none;
+}
+.web-workspace input[type='date']::-webkit-date-and-time-value {
+  min-inline-size: 0;
+  text-align: left;
+}
+.web-workspace input[type='date']::-webkit-datetime-edit {
+  min-inline-size: 0;
+  padding: 0;
+}
