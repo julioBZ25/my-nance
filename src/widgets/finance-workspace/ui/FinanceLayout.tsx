@@ -3,6 +3,7 @@ import {
   financeTabs,
   isBudgetView,
 } from '../../../shared/config/navigation';
+import { WebNavbar } from './WebNavbar';
 import type { PropsWithChildren } from 'react';
 import {
   HomeIcon,
@@ -32,7 +33,16 @@ export function FinanceLayout({
     undoLastTransaction,
   } = shell;
   return (
-    <div className="menance">
+    <div className={shell.webNavigation ? 'menance web-workspace' : 'menance'}>
+      {shell.webNavigation &&
+        (view === financeViews.main || view === financeViews.settings) && (
+          <WebNavbar
+            active={view === financeViews.main ? tab : undefined}
+            select={selectTab}
+            settings={view === financeViews.settings}
+            openSettings={() => shell.go(financeViews.settings)}
+          />
+        )}
       <MobileScroll
         key={view + '-' + step + '-' + tab + '-' + month}
         className="app-screen"
@@ -55,7 +65,7 @@ export function FinanceLayout({
           </p>
         </main>
       </MobileScroll>
-      {view === financeViews.main && (
+      {!shell.webNavigation && view === financeViews.main && (
         <nav className="bottom-nav">
           {[
             { label: financeTabs.home, Icon: HomeIcon },

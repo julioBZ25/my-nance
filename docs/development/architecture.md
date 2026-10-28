@@ -118,3 +118,7 @@ Las carpetas y archivos de lógica usan inglés y kebab-case. Los componentes Re
 `app/cloud.ts` es la entrada pública de la web y `app/index.ts` conserva la entrada del simulador. La web carga el workspace después de autenticar. Las páginas se cargan con `React.lazy` y las UI de formularios tienen entradas públicas `features/<slice>/ui/index.ts` separadas de sus controladores, para no descargar JSX antes de abrir el flujo.
 
 `shared/ui/async-view` presenta la espera con `Suspense` y ofrece recargar si falla la vista. Cada vista tiene su límite para conservar el layout, el estado financiero y los borradores durante la carga. Las opciones de recuperación de sincronización permanecen disponibles fuera de ese límite. La recarga respeta la advertencia existente si hay cambios pendientes.
+
+## Modos de almacenamiento
+
+La web agrega una elección Local/Cloud después del acceso. `features/choose-storage` posee el selector, el panel del perfil y las transferencias; `entities/finance` implementa el repositorio IndexedDB con el mismo contrato financiero. App compone el modo y los repositorios sin introducir lógica de infraestructura en las páginas. Los detalles están en [guardado local y cloud](local-storage.md).

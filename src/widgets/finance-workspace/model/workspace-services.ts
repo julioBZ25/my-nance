@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import {
   type FinanceView,
   type FinanceTab,
@@ -9,6 +10,7 @@ export type WorkspaceServices = {
   drafts: BudgetDraftRepository;
   configured: boolean;
   initialMonth: string;
+  storagePanel?: ReactNode;
   cloud: boolean;
   routing?: {
     read: () => { tab: FinanceTab; view: FinanceView };

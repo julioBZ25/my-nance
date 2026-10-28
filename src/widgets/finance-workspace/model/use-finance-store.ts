@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   loadFinance,
   saveFinance,
@@ -15,13 +15,24 @@ export function useFinanceStore(
   repository: FinanceRepository = localRepository,
 ) {
   const [data, setData] = useState<Store>(repository.load);
-  function commit(next: Store) {
-    setData(next);
+  const running = useRef(false);
+  async function commit(next: Store) {
+    if (running.current) return false;
+    running.current = true;
     try {
-      repository.save(next);
+      await repository.save(next);
+      setData(next);
       onNotice('');
-    } catch {
-      onNotice('No se pudo guardar. Exporta tus movimientos como respaldo.');
+      return true;
+    } catch (error) {
+      onNotice(
+        error instanceof Error
+          ? error.message
+          : 'No se pudo guardar. Reintenta sin cerrar esta pestaña.',
+      );
+      return false;
+    } finally {
+      running.current = false;
     }
   }
   return { data, commit };

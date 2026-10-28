@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { useFinanceFeedback } from './use-finance-feedback';
 import type { useFinanceNavigation } from './use-finance-navigation';
 import type { selectFinanceMonth } from './select-finance-month';
@@ -12,7 +13,9 @@ export type WorkspaceContext = {
   transactions: ReturnType<typeof useTransactionController>;
   budget: ReturnType<typeof useBudgetController>;
   personal: boolean;
+  storagePanel?: ReactNode;
   cloud: boolean;
+  webNavigation: boolean;
   hasCurrentMonth: boolean;
   configuredMonths: string[];
 };

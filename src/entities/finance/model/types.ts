@@ -29,5 +29,5 @@ export type Store = {
 
 export type FinanceRepository = {
   load: () => Store;
-  save: (data: Store) => void;
+  save: (data: Store) => void | Promise<void>;
 };

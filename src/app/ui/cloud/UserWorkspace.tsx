@@ -5,9 +5,15 @@ import { ConnectedWorkspace } from './ConnectedWorkspace';
 export function UserWorkspace({
   client,
   userId,
+  deactivate,
+  online,
 }: {
   client: SupabaseClient;
   userId: string;
+  deactivate: (
+    data: import('../../../entities/finance').Store,
+  ) => Promise<void>;
+  online: boolean;
 }) {
   const { state, reload } = useUserWorkspace(client, userId);
   const signOut = useSignOut(client);
@@ -31,6 +37,8 @@ export function UserWorkspace({
     );
   return (
     <ConnectedWorkspace
+      deactivate={deactivate}
+      online={online}
       loaded={state.workspace}
       client={client}
       reload={reload}

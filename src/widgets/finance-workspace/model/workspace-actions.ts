@@ -21,10 +21,10 @@ export function createWorkspaceActions({
   flash,
 }: WorkspaceActionsContext) {
   return {
-    resetDemo() {
+    async resetDemo() {
       if (cloud) return;
       clearDraft();
-      commit(seed());
+      if (!(await commit(seed()))) return;
       setMonth('2026-10');
       go(financeViews.main);
       flash('Demo restablecida');

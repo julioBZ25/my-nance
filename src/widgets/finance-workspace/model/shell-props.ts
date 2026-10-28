@@ -9,6 +9,7 @@ export interface FinanceShellProps {
   configuredMonths: string[];
   personal: boolean;
   cloud: boolean;
+  webNavigation: boolean;
   hasCurrentMonth: boolean;
   month: string;
   tab: FinanceTab;
@@ -34,6 +35,7 @@ export function createShellProps(context: WorkspaceContext): FinanceShellProps {
     configuredMonths: context.configuredMonths,
     personal: context.personal,
     cloud: context.cloud,
+    webNavigation: context.webNavigation,
     hasCurrentMonth: context.hasCurrentMonth,
     month: context.navigation.month,
     tab: context.navigation.tab,

@@ -1,4 +1,6 @@
 import React from 'react';
+import { registerOffline } from './app/model/register-offline';
+registerOffline();
 import ReactDOM from 'react-dom/client';
 import { CloudApplication } from './app/cloud';
 import './prototype.css';

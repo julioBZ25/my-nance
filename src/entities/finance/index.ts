@@ -1,3 +1,4 @@
+export { openLocalFinance } from './api/indexed-db-repository';
 export type { Cat, Tx, Month, Store } from './model/types';
 export { base, seed } from './model/demo';
 export {

@@ -38,6 +38,7 @@ export function createPageProps(context: WorkspaceContext) {
       openCategoryMovements: context.navigation.openCategoryMovements,
     },
     SettingsPage: {
+      storagePanel: context.storagePanel,
       cloud: context.cloud,
       personal: context.personal,
       go: context.navigation.go,

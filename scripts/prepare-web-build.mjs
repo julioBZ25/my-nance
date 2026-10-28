@@ -1,5 +1,14 @@
 import { loadEnv } from 'vite';
-import { cp, mkdir, rename, writeFile } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
+import { offlineWorker } from './offline-worker.mjs';
+import {
+  cp,
+  mkdir,
+  rename,
+  writeFile,
+  readdir,
+  readFile,
+} from 'node:fs/promises';
 await mkdir('dist/web/assets/fonts', { recursive: true });
 await cp('public/assets/fonts', 'dist/web/assets/fonts', { recursive: true });
 await rename('dist/web/web.html', 'dist/web/index.html');
@@ -19,4 +28,22 @@ await writeFile(
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   X-Frame-Options: DENY
 `,
+);
+
+const files = ['/index.html'];
+async function collect(directory) {
+  for (const entry of await readdir(`dist/web${directory}`, {
+    withFileTypes: true,
+  })) {
+    const path = `${directory}/${entry.name}`;
+    if (entry.isDirectory()) await collect(path);
+    else files.push(path);
+  }
+}
+await collect('/assets');
+const hash = createHash('sha256');
+for (const file of files.sort()) hash.update(await readFile(`dist/web${file}`));
+await writeFile(
+  'dist/web/sw.js',
+  offlineWorker(`mynance-static-${hash.digest('hex').slice(0, 16)}`, files),
 );

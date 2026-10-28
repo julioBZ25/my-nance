@@ -30,3 +30,12 @@ Usa los controles de entrada del runtime y conserva los gestos, el teclado y las
 Ejecuta `pnpm check:architecture`, `pnpm check:runtime`, `pnpm format:check`, `pnpm build` y `pnpm build:web`.
 
 Para verificar cambios de interfaz, inicia el servidor con pnpm, revisa la aplicación en el navegador integrado y entrega el enlace local. Comprueba iPhone y Pixel cuando cambien navegación, teclado o composición móvil.
+
+## Modos Local y Cloud
+
+- Primer acceso con Google; modo local posterior sin renovar sesión en el dispositivo recordado. Cloud habilitado sin cobros.
+- IndexedDB separado por proyecto y usuario, con el mismo modelo financiero de Supabase. No mezcles datos con el simulador.
+- El perfil usa “Guardar en la nube”. Carga manual confirmada, bloqueo si cloud ya contiene registros y copia local antes de desactivar.
+- Se permiten comentarios breves al configurar y usar IndexedDB, solicitados para aprendizaje.
+
+- La web usa navbar superior con Inicio / Movimientos / Presupuesto y acceso a cuenta, también en pantallas pequeñas. La barra inferior pertenece solo al simulador móvil.

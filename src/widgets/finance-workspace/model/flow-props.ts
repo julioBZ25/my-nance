@@ -108,7 +108,7 @@ export function createFlowProps(context: WorkspaceContext) {
       save: context.transactions.save,
     },
     WelcomeScreen: {
-      cloud: context.cloud,
+      cloud: context.cloud || !!context.storagePanel,
       startPersonalConfiguration: context.budget.startPersonalConfiguration,
       startDemo: context.actions.startDemo,
     },

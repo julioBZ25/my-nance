@@ -55,7 +55,7 @@ export function useTransactionController({
     setEditId(t?.id || null);
     go(financeViews.transaction);
   }
-  function save() {
+  async function save() {
     const result = buildTransaction(data, month, {
       amount,
       date,
@@ -70,7 +70,7 @@ export function useTransactionController({
     const t = result.transaction,
       n = t.amount,
       nextTx = result.transactions;
-    commit({ ...data, tx: nextTx });
+    if (!(await commit({ ...data, tx: nextTx }))) return;
     setUndo(editId ? null : t.id);
     go(financeViews.main);
     flash(
@@ -86,23 +86,23 @@ export function useTransactionController({
                 : cats.find((c) => c.id === category)?.name),
     );
   }
-  function deleteTransaction() {
+  async function deleteTransaction() {
     const result = removeTransaction(data, editId);
     if ('error' in result) {
       setError(result.error);
       return;
     }
-    commit({ ...data, tx: result.transactions });
+    if (!(await commit({ ...data, tx: result.transactions }))) return;
     go(financeViews.main);
     flash('Movimiento eliminado');
   }
-  function undoLastTransaction() {
+  async function undoLastTransaction() {
     const result = removeTransaction(data, undo);
     if ('error' in result) {
       setError(result.error);
       return;
     }
-    commit({ ...data, tx: result.transactions });
+    if (!(await commit({ ...data, tx: result.transactions }))) return;
     setUndo(null);
     flash('Movimiento deshecho');
   }

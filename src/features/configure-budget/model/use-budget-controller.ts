@@ -160,24 +160,27 @@ export function useBudgetController({
       setNotice('No se pudo borrar el borrador local.');
     }
   }
-  function saveBudget() {
+  async function saveBudget() {
     if (!validateBudget()) return;
-    commit(previewStore);
+    if (!(await commit(previewStore))) return;
     clearDraft();
     selectTab(financeTabs.home);
     flash('Tu presupuesto está listo.');
   }
-  function copyMonth() {
+  async function copyMonth() {
     const source =
       Object.keys(data.months)
         .filter((k) => k < month)
         .sort()
         .at(-1) || Object.keys(data.months).sort()[0];
     if (!source) return;
-    commit({
-      ...data,
-      months: { ...data.months, [month]: copyBudget(data.months[source]) },
-    });
+    if (
+      !(await commit({
+        ...data,
+        months: { ...data.months, [month]: copyBudget(data.months[source]) },
+      }))
+    )
+      return;
     flash('Presupuesto copiado. Revisa tus importes.');
   }
   function generateProposal() {

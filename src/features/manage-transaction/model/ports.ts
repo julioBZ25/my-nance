@@ -5,7 +5,7 @@ export type TransactionContext = {
   month: string;
   cats: Cat[];
   spent: (id: string) => number;
-  commit: (next: Store) => void;
+  commit: (next: Store) => Promise<boolean>;
   go: (view: FinanceView) => void;
   setError: (error: string) => void;
   flash: (message: string) => void;

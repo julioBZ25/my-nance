@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState } from 'react';
 import {
   loadAuthMethods,
   type AuthMethods,
@@ -12,8 +12,6 @@ export function LoginForm({
   client: SupabaseClient;
   authError?: string;
 }) {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [methods, setMethods] = useState<AuthMethods | null>(null);
@@ -54,59 +52,10 @@ export function LoginForm({
       setBusy(false);
     }
   }
-  async function submit(event: FormEvent) {
-    event.preventDefault();
-    if (busy) return;
-    setBusy(true);
-    setError('');
-    try {
-      const result = await client.auth.signInWithPassword({
-        email: email.trim(),
-        password,
-      });
-      if (result.error)
-        setError(
-          'No pudimos ingresar. Comprueba tus datos o espera unos minutos si realizaste varios intentos.',
-        );
-      else setPassword('');
-    } catch {
-      setError('No hay conexión con el servicio. Inténtalo de nuevo.');
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  const passwordForm = (
-    <form onSubmit={submit}>
-      <label>
-        Correo
-        <input
-          autoComplete="username"
-          type="email"
-          required
-          value={email}
-          onChange={(event) => setEmail(event.target.value)}
-        />
-      </label>
-      <label>
-        Contraseña
-        <input
-          autoComplete="current-password"
-          type="password"
-          required
-          value={password}
-          onChange={(event) => setPassword(event.target.value)}
-        />
-      </label>
-      <button className="primary" disabled={busy}>
-        {busy ? 'Ingresando…' : 'Ingresar'}
-      </button>
-    </form>
-  );
   return (
     <main className="auth-panel">
       <h1>Tu dinero, a tu manera.</h1>
-      <p>Ingresa a tu espacio de My-nance.</p>
+      <p>Inicia sesión con Google y elige dónde guardar tus registros.</p>
       {(error || (!busy && authError)) && (
         <p role="alert">{error || authError}</p>
       )}
@@ -134,19 +83,9 @@ export function LoginForm({
           contraseña.
         </p>
       )}
-      {methods?.password &&
-        (methods.google ? (
-          <details className="password-access">
-            <summary>Usar correo y contraseña</summary>
-            {passwordForm}
-          </details>
-        ) : (
-          passwordForm
-        ))}
-      {methods && !methods.google && !methods.password && (
+      {methods && !methods.google && (
         <p role="alert">
-          El acceso no está disponible en este momento. Contacta al
-          administrador.
+          El acceso con Google no está disponible. Inténtalo más tarde.
         </p>
       )}
       <p className="hint">

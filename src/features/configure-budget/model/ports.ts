@@ -8,7 +8,7 @@ export type FeedbackPort = {
   setNotice: (notice: string) => void;
   flash: (message: string) => void;
 };
-export type CommitFinance = (next: Store) => void;
+export type CommitFinance = (next: Store) => Promise<boolean>;
 export type Navigate = (view: FinanceView) => void;
 export type BudgetNavigation = {
   month: string;
