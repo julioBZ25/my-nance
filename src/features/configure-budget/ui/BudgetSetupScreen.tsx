@@ -11,6 +11,7 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
     view,
     step,
     error,
+    proposalMessage,
     balanceDate,
     rebase,
     catKind,
@@ -181,6 +182,11 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
           </div>
         </>
       )}
+      {proposalMessage && (
+        <p className="proposal-message" role="status">
+          {proposalMessage}
+        </p>
+      )}
       {error && (
         <p role="alert" className="error">
           {error}
@@ -193,9 +199,17 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
         <ArrowRightIcon />
       </button>
       {view === financeViews.budgetSetup && step === 2 && mode === 'salary' && (
-        <button className="secondary" onClick={generateProposal}>
-          Generar propuesta automática
-        </button>
+        <>
+          <button className="secondary" onClick={generateProposal}>
+            Generar propuesta automática
+          </button>
+          <p className="hint">
+            Distribuye el sueldo restante después de tus pagos fijos: 50% en
+            necesidades variables, 30% en deseos y 20% en ahorro. Añade las
+            categorías que faltan y recalcula los límites y metas; puedes
+            editarlos antes de guardar.
+          </p>
+        </>
       )}
     </>
   );

@@ -22,11 +22,15 @@ Los movimientos distinguen gastos, ingresos adicionales, aportes de ahorro y rec
 
 El dinero excluido por el usuario al declarar su saldo no se registra como ahorro dentro de la aplicación. El saldo fuera del presupuesto tampoco representa un aporte de ahorro.
 
-## Propuesta 50/30/20
+## Propuesta sobre el restante: 50/30/20
 
-La referencia reparte el sueldo neto en 50% necesidades, 30% deseos y 20% ahorro. Descuenta los compromisos fijos de necesidades y deseos antes de distribuir los importes entre categorías variables.
+La regla propia de la app primero resta todos los importes fijos previstos del sueldo neto. Distribuye exclusivamente el restante: 50% para necesidades variables (Alimentación, Transporte y Salud), 30% para deseos (Ocio y Gastos personales) y 20% para ahorro. No clasifica ni vuelve a descontar los fijos dentro de esos porcentajes. No aplica una fórmula alternativa si los fijos superan el 50% del sueldo.
 
-Si los fijos no encajan, reserva el 15% del dinero restante para ahorro y divide el resto 75% para necesidades y 25% para deseos. La interfaz explica que es un ajuste y permite editarlo. Solo se ofrece para el modo con sueldo. La clasificación de algunos fijos es una convención de la demo, no una clasificación automática validada para todas las personas.
+Ejemplo: sueldo neto de S/ 4.000 y pagos fijos previstos de S/ 2.500 dejan S/ 1.500 para distribuir: S/ 750 en necesidades variables, S/ 450 en deseos y S/ 300 en ahorro. Esta distribución configura límites y metas; no reduce el saldo actual ni registra gastos automáticamente.
+
+La propuesta crea categorías variables que faltan y reconoce nombres equivalentes para no duplicarlas. Conserva los importes fijos y los identificadores y nombres de las metas de ahorro existentes. Dentro de cada grupo usa los importes existentes como proporciones; las categorías nuevas tienen pesos iniciales de referencia. Distribuye en céntimos y ajusta el redondeo para que fijos más variables y ahorro coincidan con el sueldo neto.
+
+Si los fijos igualan o superan el sueldo, no reemplaza el borrador y explica que no queda dinero para distribuir. El resultado se muestra en un aviso persistente separado de los errores. La propuesta se ofrece solo en modo sueldo y puede editarse antes de guardar.
 
 ## Persistencia
 

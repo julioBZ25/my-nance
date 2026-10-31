@@ -971,3 +971,13 @@
 .me-content [role='radiogroup'] {
   margin: 20px 0;
 }
+
+.proposal-message {
+  padding: 14px 16px;
+  margin: 16px 0 !important;
+  border-radius: 12px;
+  background: #f2edff;
+  color: #5735a8;
+  font-size: 13px;
+  line-height: 1.6;
+}

@@ -6,6 +6,7 @@ export interface BudgetSetupScreenProps {
   view: FinanceView;
   step: number;
   error: string;
+  proposalMessage?: string;
   balanceDate: string;
   rebase: boolean;
   catKind: Cat['kind'];

@@ -70,6 +70,7 @@ export function useBudgetController({
   const [mode, setMode] = useState<'salary' | 'balance'>('salary');
   const [income, setIncome] = useState('2941.86');
   const [draft, setDraft] = useState<Cat[]>(structuredClone(base));
+  const [proposalMessage, setProposalMessage] = useState('');
   const [catName, setCatName] = useState('');
   const [catValue, setCatValue] = useState('');
   const values = { mode, income, draft, fresh, rebase, balanceDate };
@@ -116,6 +117,7 @@ export function useBudgetController({
     view,
   ]);
   function prepareBudget(blank = false) {
+    setProposalMessage('');
     draftActive.current = true;
     setFresh(blank);
     setMode(
@@ -184,14 +186,21 @@ export function useBudgetController({
     flash('Presupuesto copiado. Revisa tus importes.');
   }
   function generateProposal() {
-    const { categories, viable } = proposeBudget(draft, Number(income));
+    setProposalMessage('');
+    if (!validateBudget()) return;
+    const { categories, status } = proposeBudget(draft, Number(income));
+    if (status === 'insufficient') {
+      setError(
+        'Tus pagos fijos igualan o superan tu sueldo. No queda dinero para distribuir entre alimentación, transporte y ahorro. Ajusta los importes antes de generar la propuesta.',
+      );
+      return;
+    }
     setDraft(categories);
     setError('');
-    flash(
-      viable
-        ? 'Propuesta 50/30/20: necesidades, deseos y ahorro. Revisa los importes.'
-        : 'Tus pagos superan la referencia 50/30/20. Ajuste propio: 15% del restante a ahorro; el resto, 75% necesidades y 25% deseos. Puedes modificarlo.',
+    setProposalMessage(
+      'Propuesta generada: después de tus pagos fijos, distribuimos el restante en 50% para alimentación, transporte y salud; 30% para ocio y gastos personales; y 20% para ahorro. Puedes ajustar cada importe. Configurar este plan no descuenta dinero de tu saldo actual.',
     );
+    flash('Propuesta generada. Revisa tu distribución.');
   }
   function validateBudget() {
     const error = validateBudgetValues(values, month, totals.balance);
@@ -312,6 +321,7 @@ export function useBudgetController({
     catValue,
     setCatValue,
     budgetFunds,
+    proposalMessage,
     preview,
     hasDraft,
     prepareBudget,

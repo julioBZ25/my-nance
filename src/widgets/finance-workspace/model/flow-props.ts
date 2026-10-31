@@ -22,6 +22,7 @@ export function createFlowProps(context: WorkspaceContext) {
       editDraftDistribution: context.budget.editDraftDistribution,
     },
     BudgetSetupScreen: {
+      proposalMessage: context.budget.proposalMessage,
       month: context.navigation.month,
       view: context.navigation.view,
       step: context.budget.step,
