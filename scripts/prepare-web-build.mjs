@@ -50,6 +50,7 @@ await collect('/assets');
 await collect('/icons');
 const hash = createHash('sha256');
 for (const file of files.sort()) hash.update(await readFile(`dist/web${file}`));
+hash.update(offlineWorker('', files));
 await writeFile(
   'dist/web/sw.js',
   offlineWorker(`mynance-static-${hash.digest('hex').slice(0, 16)}`, files),

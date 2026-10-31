@@ -23,3 +23,9 @@ Ejecuta pnpm build:web y sirve dist/web por HTTPS o localhost con retorno de rut
 La validación final de instalación, retorno OAuth y almacenamiento independiente requiere un iPhone físico.
 
 Referencias: [instalación en iPhone](https://support.apple.com/en-eg/guide/iphone/iphea86e5236/ios), [apps web en WebKit](https://webkit.org/blog/13878/), [manifiesto](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest).
+
+## Navegación en Safari y Cloudflare
+
+Cloudflare redirige /index.html hacia /. La precarga obtiene el HTML desde / con redirect: error y lo guarda con la clave interna /index.html. Antes de devolver una respuesta de navegación redirigida se reconstruye como Response, conservando cuerpo, estado y cabeceras. Esto evita que Safari rechace el retorno de Google con «Response served by service worker has redirections».
+
+La versión de caché incluye los recursos y el código del worker: una corrección del worker genera una caché independiente. Para recibirla se cierran todas las ventanas de la app y del sitio, se abre con internet, se vuelve a cerrar y se reabre si había un worker esperando. No es necesario borrar IndexedDB ni datos del sitio.
