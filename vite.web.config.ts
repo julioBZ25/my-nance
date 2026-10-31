@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import { dirname, resolve } from 'node:path';
 
 export default defineConfig({
-  publicDir: false,
+  publicDir: resolve('public/web'),
   plugins: [
     {
       name: 'native-controls',

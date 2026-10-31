@@ -22,15 +22,21 @@ const origin =
 await writeFile(
   'dist/web/_headers',
   `/*
-  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ${origin}; img-src 'self' data:; font-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' ${origin}; img-src 'self' data:; font-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
   X-Frame-Options: DENY
+/sw.js
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/manifest.webmanifest
+  Cache-Control: no-cache
 `,
 );
 
-const files = ['/index.html'];
+const files = ['/index.html', '/manifest.webmanifest'];
 async function collect(directory) {
   for (const entry of await readdir(`dist/web${directory}`, {
     withFileTypes: true,
@@ -41,6 +47,7 @@ async function collect(directory) {
   }
 }
 await collect('/assets');
+await collect('/icons');
 const hash = createHash('sha256');
 for (const file of files.sort()) hash.update(await readFile(`dist/web${file}`));
 await writeFile(

@@ -1,0 +1,25 @@
+# Instalación como app web
+
+La entrada web incluye un manifiesto, iconos PNG de 192 y 512 píxeles, icono Apple de 180 píxeles y presentación standalone. Dev se instala como «My-nance Dev» para distinguirlo de una futura versión estable. El simulador móvil conserva su entrada y recursos.
+
+## iPhone
+
+Abre la URL HTTPS en Safari, comparte y elige «Añadir a pantalla de inicio». Activa «Abrir como app web» si aparece. Abre el nuevo icono e inicia sesión con Google con internet. La instalación no requiere App Store.
+
+La app instalada puede tener almacenamiento y sesión separados de Safari. No se debe asumir que los datos locales existentes se transfieren al instalar. Si hay datos que conservar, activa Cloud desde el espacio original y termina la carga antes de abrir el nuevo espacio; al elegir Local por primera vez allí se descarga la copia de la nube. Instalar la app no crea por sí solo un respaldo.
+
+## Apertura sin conexión y actualizaciones
+
+El service worker se registra solo en la compilación web. Precarga HTML, archivos compilados, fuentes, manifiesto e iconos. No guarda respuestas de Auth ni datos de las API. Las finanzas siguen en IndexedDB o Supabase según el modo seleccionado.
+
+Las navegaciones controladas abren el HTML de la misma versión que sus recursos en caché. Así una actualización no mezcla HTML nuevo con archivos antiguos. El nuevo worker espera al cierre de las ventanas controladas, sin skipWaiting ni recarga forzada. Al cerrar todas las ventanas de la app y volver a abrirla puede activarse la versión nueva. El registro comprueba actualizaciones al abrir; no hay sondeo periódico.
+
+El primer acceso y la preparación de la caché requieren internet. El modo Local recordado permite aperturas posteriores sin conexión; Cloud y el inicio de sesión siguen necesitando conexión. El sistema o la persona pueden eliminar los datos del sitio.
+
+## Verificación
+
+Ejecuta pnpm build:web y sirve dist/web por HTTPS o localhost con retorno de rutas a index.html. pnpm dev:web no registra el worker. Comprueba manifiesto e iconos, instalación y reapertura, login de Google desde el icono, rutas internas, reapertura local sin conexión y actualización con una ventana antigua abierta.
+
+La validación final de instalación, retorno OAuth y almacenamiento independiente requiere un iPhone físico.
+
+Referencias: [instalación en iPhone](https://support.apple.com/en-eg/guide/iphone/iphea86e5236/ios), [apps web en WebKit](https://webkit.org/blog/13878/), [manifiesto](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Manifest).

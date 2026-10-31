@@ -164,4 +164,5 @@ Los controles de consumo son propios de la aplicación; no garantizan un techo d
 - [IndexedDB y cambios de modo](docs/development/local-storage.md)
 - [Ambientes y despliegue](docs/development/environments.md)
 - [Google OAuth](docs/development/google-login.md)
+- [Instalación PWA en iPhone y actualizaciones](docs/development/pwa.md)
 - [Seguridad y consumo](docs/development/security-and-costs.md)
