@@ -21,8 +21,8 @@ export function BudgetPage(props: BudgetPageProps) {
   return (
     <>
       <div className="page-heading">
-        <h1>Un plan a tu medida.</h1>
-        <p>Ajusta tu distribución sin cambiar otros meses.</p>
+        <h1>Tu presupuesto del mes.</h1>
+        <p>Consulta lo que has gastado y cuánto te queda en cada categoría.</p>
         <button className="text-btn" onClick={changeSituation}>
           Cambiar mi situación
         </button>
@@ -41,23 +41,25 @@ export function BudgetPage(props: BudgetPageProps) {
       </div>
       <div className="allocation">
         <span>
-          {balanceMode
-            ? 'Saldo fuera del presupuesto'
-            : 'Sin asignar del sueldo'}
+          {totals.unallocated < 0
+            ? balanceMode
+              ? 'Falta para cubrir el plan'
+              : 'Asignado por encima del sueldo'
+            : 'Por distribuir'}
         </span>
         <strong className={totals.unallocated < 0 ? 'negative' : ''}>
-          {money(totals.unallocated)}
+          {money(Math.abs(totals.unallocated))}
         </strong>
       </div>
       <button className="secondary" onClick={editExistingBudget}>
         Editar distribución
       </button>
       <div className="section-heading">
-        <h2>Gastos del mes</h2>
+        <h2>Gastos variables</h2>
       </div>
       {cats.filter((c) => c.kind === 'variable').map(row)}
       <div className="section-heading">
-        <h2>Compromisos fijos</h2>
+        <h2>Pagos fijos</h2>
         <button
           className="text-btn"
           onClick={() => go(financeViews.fixedPayments)}
@@ -70,12 +72,12 @@ export function BudgetPage(props: BudgetPageProps) {
         <h2>Tu ahorro</h2>
       </div>
       <p className="hint">
-        Una meta no descuenta dinero. Registrar un aporte reduce tu saldo
-        actual; recuperarlo lo aumenta y no cuenta como ingreso nuevo. El dinero
-        que dejaste fuera de la app no está registrado aquí.
+        Crear una meta no cambia tu saldo. Registrar un aporte reduce tu saldo
+        actual; recuperar ese ahorro lo aumenta, sin contar como un ingreso
+        nuevo. Aquí solo se muestra el ahorro registrado en la app.
       </p>
       <div className="income-summary">
-        <span>Ahorro registrado recuperable</span>
+        <span>Ahorro que puedes recuperar</span>
         <b>{money(recoverableSavings)}</b>
       </div>
       <button className="secondary" onClick={() => begin('withdrawal')}>

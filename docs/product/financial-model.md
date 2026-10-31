@@ -51,3 +51,13 @@ En la entrada web, los meses y movimientos se guardan en `finance_workspaces` po
 - Ahorro: «Una meta no descuenta dinero. Registrar un aporte reduce tu saldo actual; recuperarlo lo aumenta y no cuenta como ingreso nuevo».
 
 La fecha inicial de un movimiento usa hoy cuando pertenece al mes seleccionado; para otro mes usa su primer día. Cambiar de mes limpia importe, descripción, edición y deshacer para no arrastrar un movimiento del mes anterior. Abrir una edición conserva la fecha del movimiento elegido.
+
+## Configuración del presupuesto
+
+El flujo tiene dos pasos y una revisión: dinero del mes y pagos fijos; distribución del restante; revisión y guardado. Los identificadores internos de pasos 0 y 2 se conservan para los borradores existentes; el paso antiguo 1 se abre en el primer paso.
+
+El plan permite dejar dinero sin asignar y guardar un déficit, mostrándolo como exceso del plan. Los importes no se redistribuyen al editar fondos o compromisos. La sugerencia solo se ofrece con sueldo y restante positivo; requiere confirmación si sustituye presupuestos variables o metas con importes. En modo saldo la distribución es manual y no se crea una nueva meta de ahorro automáticamente.
+
+Los pagos fijos se reservan en el plan; sus movimientos reducen el saldo real una sola vez. Los presupuestos variables cubren gastos adicionales a los fijos. Editar o regenerar el plan conserva todos los movimientos registrados.
+
+La revisión distingue lo asignado sobre el sueldo de un déficit real: los ingresos adicionales y el ahorro recuperado pueden cubrir ese exceso. Antes de continuar se avisa si hay un concepto escrito que todavía no se agregó al plan.

@@ -71,6 +71,11 @@ export function useBudgetController({
   const [income, setIncome] = useState('2941.86');
   const [draft, setDraft] = useState<Cat[]>(structuredClone(base));
   const [proposalMessage, setProposalMessage] = useState('');
+  const [proposalConfirmation, setProposalConfirmation] = useState(false);
+  function clearProposal() {
+    setProposalMessage('');
+    setProposalConfirmation(false);
+  }
   const [catName, setCatName] = useState('');
   const [catValue, setCatValue] = useState('');
   const values = { mode, income, draft, fresh, rebase, balanceDate };
@@ -117,7 +122,7 @@ export function useBudgetController({
     view,
   ]);
   function prepareBudget(blank = false) {
-    setProposalMessage('');
+    clearProposal();
     draftActive.current = true;
     setFresh(blank);
     setMode(
@@ -135,6 +140,7 @@ export function useBudgetController({
     onPrepare();
   }
   function resumeDraft() {
+    clearProposal();
     const d = repository.read();
     if (!d) {
       go(financeViews.main);
@@ -144,7 +150,7 @@ export function useBudgetController({
     setMonth(d.month);
     setMode(d.mode);
     setIncome(d.income);
-    setStep(d.step);
+    setStep(d.view === financeViews.budgetEdit ? 0 : d.step >= 2 ? 2 : 0);
     setDraft(d.draft);
     setCatName(d.catName || '');
     setCatValue(d.catValue || '');
@@ -152,7 +158,13 @@ export function useBudgetController({
     setBalanceDate(d.balanceDate || todayDate());
     setRebase(!!d.rebase);
     setFresh(!!d.fresh);
-    go(isBudgetView(d.view) ? d.view : financeViews.budgetSetup);
+    go(
+      d.view === financeViews.budgetEdit
+        ? financeViews.budgetSetup
+        : isBudgetView(d.view)
+          ? d.view
+          : financeViews.budgetSetup,
+    );
   }
   function clearDraft() {
     draftActive.current = false;
@@ -185,29 +197,42 @@ export function useBudgetController({
       return;
     flash('Presupuesto copiado. Revisa tus importes.');
   }
-  function generateProposal() {
+  function generateProposal(confirmed = false) {
     setProposalMessage('');
     if (!validateBudget()) return;
+    if (mode !== 'salary') return;
+    if (!confirmed && draft.some((c) => c.kind !== 'fixed' && c.budget > 0)) {
+      setProposalConfirmation(true);
+      return;
+    }
+    setProposalConfirmation(false);
     const { categories, status } = proposeBudget(draft, Number(income));
     if (status === 'insufficient') {
       setError(
-        'Tus pagos fijos igualan o superan tu sueldo. No queda dinero para distribuir entre alimentación, transporte y ahorro. Ajusta los importes antes de generar la propuesta.',
+        'Tus pagos fijos igualan o superan tu sueldo. No queda dinero para repartir. Puedes guardar el presupuesto y ajustarlo después.',
       );
       return;
     }
     setDraft(categories);
     setError('');
     setProposalMessage(
-      'Propuesta generada: después de tus pagos fijos, distribuimos el restante en 50% para alimentación, transporte y salud; 30% para ocio y gastos personales; y 20% para ahorro. Puedes ajustar cada importe. Configurar este plan no descuenta dinero de tu saldo actual.',
+      'Distribución sugerida lista. Revisa los importes y ajústalos antes de guardar.',
     );
-    flash('Propuesta generada. Revisa tu distribución.');
+    flash('Distribución sugerida lista.');
   }
   function validateBudget() {
+    if (catName.trim() || catValue.trim()) {
+      setError(
+        'Agrega el pago, categoría o meta pendiente, o borra su nombre y monto para continuar.',
+      );
+      return false;
+    }
     const error = validateBudgetValues(values, month, totals.balance);
     setError(error || '');
     return !error;
   }
   function chooseMode(value: 'salary' | 'balance') {
+    clearProposal();
     setMode(value);
     setIncome(
       fresh
@@ -225,20 +250,30 @@ export function useBudgetController({
     );
   }
   function updateStartingBalance() {
+    clearProposal();
     setRebase(true);
     setIncome(String(Math.max(0, totals.balance)));
   }
   function changeCategoryBudget(id: string, value: string) {
+    clearProposal();
     setDraft(updateCategoryBudget(draft, id, value));
   }
   function removeDraftCategory(id: string) {
+    clearProposal();
     setDraft(draft.filter((c) => c.id !== id));
   }
   function addDraftCategory() {
+    clearProposal();
     const result = createBudgetCategory(
       catName,
       catValue,
-      view === financeViews.budgetSetup && step === 1 ? 'fixed' : catKind,
+      view === financeViews.budgetSetup
+        ? step < 2
+          ? 'fixed'
+          : catKind === 'saving'
+            ? 'saving'
+            : 'variable'
+        : catKind,
     );
     if ('error' in result) {
       setError(result.error);
@@ -252,8 +287,9 @@ export function useBudgetController({
   function continueBudget() {
     if (!validateBudget()) return;
     if (view === financeViews.budgetSetup && step < 2) {
+      setCatKind('variable');
       hideKeyboard();
-      setStep(step + 1);
+      setStep(2);
       return;
     }
     go(financeViews.budgetReview);
@@ -277,7 +313,7 @@ export function useBudgetController({
   }
   function editExistingBudget() {
     prepareBudget();
-    go(financeViews.budgetEdit);
+    go(financeViews.budgetSetup);
   }
   function editDraftDistribution() {
     setStep(2);
@@ -313,7 +349,10 @@ export function useBudgetController({
     setCatKind,
     mode,
     income,
-    setIncome,
+    setIncome: (value: string) => {
+      clearProposal();
+      setIncome(value);
+    },
     step,
     draft,
     catName,
@@ -322,6 +361,9 @@ export function useBudgetController({
     setCatValue,
     budgetFunds,
     proposalMessage,
+    proposalConfirmation,
+    cancelProposal: () => setProposalConfirmation(false),
+    confirmProposal: () => generateProposal(true),
     preview,
     hasDraft,
     prepareBudget,

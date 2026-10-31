@@ -46,7 +46,17 @@ export function createCategoryRenderer({
             <b>{Math.round(pct)}%</b>
           </span>
           <span className="cat-meta">
-            {money(actual)} de {money(c.budget)}
+            {c.kind === 'saving'
+              ? 'Ahorrado'
+              : c.kind === 'fixed'
+                ? 'Pagado'
+                : 'Gastado'}
+            : {money(actual)} · {c.kind === 'saving' ? 'Meta' : 'Presupuesto'}:{' '}
+            {money(c.budget)}
+          </span>
+          <span className="cat-meta">
+            {actual > c.budget ? 'Excedido' : 'Restante'}:{' '}
+            {money(Math.abs(Math.round((c.budget - actual) * 100) / 100))}
           </span>
           <span className="track">
             <span

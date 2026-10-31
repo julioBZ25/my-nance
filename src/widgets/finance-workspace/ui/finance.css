@@ -981,3 +981,63 @@
   font-size: 13px;
   line-height: 1.6;
 }
+
+.budget-context {
+  margin: 0 0 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #e7e3ef;
+}
+.budget-context .income-summary {
+  padding: 10px 0;
+  border: 0;
+  color: #696575;
+}
+.budget-context .income-summary b {
+  color: #292333;
+  font-size: 15px;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.budget-available {
+  display: grid;
+  gap: 6px;
+  margin-top: 18px;
+}
+.budget-available > span {
+  font-size: 14px;
+  font-weight: 600;
+}
+.budget-available > strong {
+  color: var(--purple);
+  font-size: clamp(28px, 8vw, 38px);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+.budget-category-group {
+  margin: 24px 0;
+}
+.budget-category-group h2 {
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.budget-help,
+.budget-details {
+  margin: 12px 0 24px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.budget-help summary,
+.budget-details summary {
+  color: #6540c5;
+  cursor: pointer;
+  font-weight: 600;
+  padding: 10px 0;
+}
+.budget-help summary:focus-visible,
+.budget-details summary:focus-visible {
+  outline: 2px solid var(--purple);
+  outline-offset: 4px;
+  border-radius: 4px;
+}

@@ -61,7 +61,7 @@ export function useFinanceNavigation(
     if (view === financeViews.budgetSetup) {
       if (step > 0) {
         hideKeyboard();
-        setStep(step - 1);
+        setStep(0);
       } else go(financeViews.budgetSituation);
     } else if (view === financeViews.budgetReview) {
       go(financeViews.budgetSetup);

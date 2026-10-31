@@ -1,3 +1,5 @@
+import { BudgetAllocationSummary } from './BudgetAllocationSummary';
+import { useEffect, useRef } from 'react';
 import { financeViews } from '../../../shared/config/navigation';
 import { PlusIcon, ArrowRightIcon, TrashIcon } from '@radix-ui/react-icons';
 import { KeyboardInput } from '../../../shared/ui/mobile';
@@ -12,6 +14,11 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
     step,
     error,
     proposalMessage,
+    proposalConfirmation,
+    confirmProposal,
+    cancelProposal,
+    budgetFunds,
+    preview,
     balanceDate,
     rebase,
     catKind,
@@ -34,36 +41,54 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
     continueBudget,
   } = props;
 
+  const confirmationRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (proposalConfirmation) confirmationRef.current?.focus();
+  }, [proposalConfirmation]);
+  const setup = view === financeViews.budgetSetup;
+  const commitments = setup && step < 2;
+  const distribution = !commitments;
+  const fixedTotal = planTotal(draft.filter((c) => c.kind === 'fixed'));
+  const remaining =
+    mode === 'balance'
+      ? Math.round((preview.currentBalance - preview.pending) * 100) / 100
+      : Math.round((budgetFunds - fixedTotal) * 100) / 100;
+  const unallocated = preview.unallocated;
+  const allocationSummary = (
+    <BudgetAllocationSummary
+      mode={mode}
+      budgetFunds={budgetFunds}
+      preview={preview}
+      fixedTotal={fixedTotal}
+      remaining={remaining}
+      commitments={commitments}
+    />
+  );
   return (
     <>
       <div className="page-heading">
         <span className="eyebrow">
-          {view === financeViews.budgetSetup
-            ? `PASO ${step + 1} DE 3`
-            : 'TU DISTRIBUCIÓN'}
+          {setup ? `PASO ${commitments ? 1 : 2} DE 2` : 'TU DISTRIBUCIÓN'}
         </span>
         <h1>
-          {view === financeViews.budgetSetup && step === 0
-            ? mode === 'balance'
-              ? 'Empecemos con lo que tienes.'
-              : 'Empecemos por tu sueldo.'
-            : view === financeViews.budgetSetup && step === 1
-              ? 'Primero, tus compromisos.'
-              : 'Tu dinero, a tu manera.'}
+          {commitments ? 'Dinero y pagos fijos.' : 'Distribuye el restante.'}
         </h1>
         <p>
-          {view === financeViews.budgetSetup && step === 0
-            ? mode === 'balance'
-              ? '¿Cuánto dinero tienes para cubrir tus gastos?'
-              : '¿Cuánto recibes después de descuentos de nómina? Incluye quincena y fin de mes, sin restar tus gastos personales.'
-            : 'Define lo que planeas gastar o ahorrar en ' +
+          {commitments
+            ? 'Indica cuánto dinero usarás y tus pagos fijos de ' +
               monthName(month) +
-              '. Configurarlo no descuenta dinero.'}
+              '.'
+            : 'Decide cuánto destinarás a tus gastos variables y al ahorro. Puedes dejar una parte sin asignar.'}
         </p>
       </div>
-      {(view === financeViews.budgetEdit || step === 0) &&
+      {(view === financeViews.budgetEdit || commitments) &&
         (mode === 'salary' ? (
-          field('Sueldo neto mensual (S/)', income, setIncome, 'number')
+          <>
+            {field('Sueldo neto mensual (S/)', income, setIncome, 'number')}
+            <p className="hint">
+              Lo que recibes después de descuentos, antes de pagar tus gastos.
+            </p>
+          </>
         ) : rebase ? (
           <>
             {field(
@@ -74,11 +99,10 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
             )}
             {field('Fecha del saldo', balanceDate, setBalanceDate, 'date')}
             <p className="hint">
-              ¿Cuánto dinero tienes para administrar hoy? Los movimientos ya
-              registrados hasta esa fecha están incluidos en ese saldo y no se
-              descontarán otra vez. Los posteriores sí lo modificarán. Para
-              nuevos registros del mismo día, usa solo los que aún no estén
-              incluidos en el importe declarado.
+              Los movimientos ya registrados hasta esa fecha se consideran
+              incluidos en este saldo. No se descontarán otra vez. Después de
+              actualizarlo, registra solo los movimientos que aún no estén
+              incluidos, también si son del mismo día.
             </p>
           </>
         ) : (
@@ -93,54 +117,132 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
           </>
         ))}
       {mode === 'balance' &&
-        (view === financeViews.budgetEdit || step === 0) && (
+        (view === financeViews.budgetEdit || commitments) && (
           <p className="hint">
-            Incluye solo el dinero que administrarás aquí. Lo que no gastes
-            continúa al siguiente mes; no vuelve a sumarse.
+            Incluye solo el dinero que usarás aquí. El saldo que quede pasa al
+            siguiente mes sin sumarse otra vez.
           </p>
         )}
-      {(view === financeViews.budgetEdit || step > 0) && (
+      {distribution && allocationSummary}
+      {view === financeViews.budgetSetup && step === 2 && mode === 'salary' && (
         <>
-          {draft
+          <button
+            className="secondary"
+            disabled={remaining <= 0}
+            onClick={() => generateProposal()}
+          >
+            Sugerir distribución
+          </button>
+          <details className="budget-help">
+            <summary>¿Cómo se calcula la sugerencia?</summary>
+            <p className="hint">
+              {remaining <= 0
+                ? 'Tus pagos fijos igualan o superan tu sueldo. No queda dinero para repartir. Puedes continuar y guardar el presupuesto.'
+                : 'Sugerimos repartir lo que queda después de los pagos fijos: 50% para alimentación, transporte y salud; 30% para ocio y gastos personales; y 20% para ahorro. Puedes cambiar los importes.'}
+            </p>
+          </details>
+        </>
+      )}
+      {proposalConfirmation && (
+        <section
+          className="proposal-message"
+          aria-label="Confirmar nueva distribución"
+          ref={confirmationRef}
+          tabIndex={-1}
+        >
+          <h2>¿Reemplazar tu distribución?</h2>
+          <p>
+            Se recalcularán los importes de tus gastos variables y metas de
+            ahorro. Tus pagos fijos y movimientos registrados se conservan.
+          </p>
+          <button className="secondary" onClick={cancelProposal}>
+            Mantener mi distribución
+          </button>
+          <button className="primary" onClick={confirmProposal}>
+            Reemplazar distribución
+          </button>
+        </section>
+      )}
+      {proposalMessage && (
+        <p className="proposal-message" role="status">
+          {proposalMessage}
+        </p>
+      )}
+      {distribution && (
+        <p className="hint">
+          Tus pagos fijos ya están incluidos en el plan. Añade aquí solo gastos
+          aparte, como taxis que no cubre tu movilidad mensual. Asignar estos
+          importes no registra pagos ni gastos.
+        </p>
+      )}
+      {(view === financeViews.budgetEdit || setup) && (
+        <>
+          {(['fixed', 'variable', 'saving'] as const)
             .filter(
-              (c) =>
+              (kind) =>
                 view === financeViews.budgetEdit ||
-                (step === 1 ? c.kind === 'fixed' : c.kind !== 'fixed'),
+                (commitments ? kind === 'fixed' : kind !== 'fixed'),
             )
-            .map((c) => (
-              <div className="budget-edit-row" key={c.id}>
-                <label htmlFor={'budget-' + c.id}>
-                  {c.name}
-                  <small>
-                    {c.kind === 'fixed'
-                      ? 'Pago fijo'
-                      : c.kind === 'saving'
-                        ? 'Meta de ahorro'
-                        : 'Gasto variable'}
-                  </small>
-                </label>
-                <KeyboardInput
-                  id={'budget-' + c.id}
-                  aria-label={'Presupuesto de ' + c.name}
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  value={c.budget}
-                  onChange={(e) => changeCategoryBudget(c.id, e.target.value)}
-                />
-                <button
-                  aria-label={'Quitar ' + c.name}
-                  className="icon-btn"
-                  onClick={() => removeDraftCategory(c.id)}
-                >
-                  <TrashIcon />
-                </button>
-              </div>
+            .map((kind) => (
+              <section className="budget-category-group" key={kind}>
+                <h2>
+                  {kind === 'fixed'
+                    ? 'Pagos fijos'
+                    : kind === 'saving'
+                      ? 'Metas de ahorro'
+                      : 'Gastos variables'}
+                </h2>
+                {draft.filter((c) => c.kind === kind).length === 0 && (
+                  <p className="hint">
+                    {kind === 'fixed'
+                      ? 'Añade tus pagos habituales, como alquiler o servicios.'
+                      : kind === 'saving'
+                        ? 'Opcional: reserva dinero para una meta.'
+                        : mode === 'salary'
+                          ? 'Añade categorías o usa la distribución sugerida.'
+                          : 'Añade las categorías que necesitas para este mes.'}
+                  </p>
+                )}
+                {draft
+                  .filter((c) => c.kind === kind)
+                  .map((c) => (
+                    <div className="budget-edit-row" key={c.id}>
+                      <label htmlFor={'budget-' + c.id}>
+                        {c.name}
+                        <small>
+                          {c.kind === 'fixed'
+                            ? 'Pago fijo'
+                            : c.kind === 'saving'
+                              ? 'Meta de ahorro'
+                              : 'Gasto variable'}
+                        </small>
+                      </label>
+                      <KeyboardInput
+                        id={'budget-' + c.id}
+                        aria-label={'Presupuesto de ' + c.name}
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={c.budget}
+                        onChange={(e) =>
+                          changeCategoryBudget(c.id, e.target.value)
+                        }
+                      />
+                      <button
+                        aria-label={'Quitar ' + c.name}
+                        className="icon-btn"
+                        onClick={() => removeDraftCategory(c.id)}
+                      >
+                        <TrashIcon />
+                      </button>
+                    </div>
+                  ))}
+              </section>
             ))}
           <div className="add-category">
-            {(view === financeViews.budgetEdit || step === 2) && (
+            {distribution && (
               <label className="field">
-                Tipo de concepto
+                Tipo
                 <select
                   value={catKind}
                   onChange={(e) =>
@@ -150,66 +252,54 @@ export function BudgetSetupScreen(props: BudgetSetupScreenProps) {
                   }
                 >
                   <option value="variable">Gasto variable</option>
-                  <option value="fixed">Pago fijo</option>
+                  {!setup && <option value="fixed">Pago fijo</option>}
                   <option value="saving">Meta de ahorro</option>
                 </select>
               </label>
             )}
-            {field('Nuevo concepto', catName, setCatName)}
+            {field(
+              commitments
+                ? 'Nombre del pago fijo'
+                : 'Nombre de la categoría o meta',
+              catName,
+              setCatName,
+            )}
             {field('Monto (S/)', catValue, setCatValue, 'number')}
             <button className="secondary" onClick={addDraftCategory}>
               <PlusIcon />
-              Agregar concepto
+              {commitments ? 'Agregar pago fijo' : 'Agregar categoría o meta'}
             </button>
           </div>
-          <div className="allocation">
-            <span>
-              {step === 1 && view === financeViews.budgetSetup
-                ? 'Pagos fijos'
-                : 'Presupuesto del mes'}
-            </span>
-            <strong>
-              {money(
-                planTotal(
-                  draft.filter((c) =>
-                    view === financeViews.budgetSetup && step === 1
-                      ? c.kind === 'fixed'
-                      : true,
-                  ),
-                ),
-              )}
-            </strong>
-          </div>
+          {commitments && allocationSummary}
         </>
       )}
-      {proposalMessage && (
-        <p className="proposal-message" role="status">
-          {proposalMessage}
+      {distribution && mode === 'balance' && (
+        <p className="hint">
+          Asigna los importes que necesites. Añade una meta de ahorro solo si
+          quieres reservar parte de tu saldo.
         </p>
       )}
+      {distribution &&
+        mode === 'salary' &&
+        unallocated < 0 &&
+        preview.shortfall === 0 && (
+          <p className="proposal-message" role="status">
+            Tus ingresos adicionales o el ahorro que recuperaste este mes cubren
+            lo asignado por encima del sueldo.
+          </p>
+        )}
       {error && (
         <p role="alert" className="error">
           {error}
         </p>
       )}
-      <button className="primary" onClick={continueBudget}>
-        {view === financeViews.budgetSetup && step < 2
-          ? 'Continuar'
-          : 'Revisar presupuesto'}
-        <ArrowRightIcon />
-      </button>
-      {view === financeViews.budgetSetup && step === 2 && mode === 'salary' && (
-        <>
-          <button className="secondary" onClick={generateProposal}>
-            Generar propuesta automática
-          </button>
-          <p className="hint">
-            Distribuye el sueldo restante después de tus pagos fijos: 50% en
-            necesidades variables, 30% en deseos y 20% en ahorro. Añade las
-            categorías que faltan y recalcula los límites y metas; puedes
-            editarlos antes de guardar.
-          </p>
-        </>
+      {!proposalConfirmation && (
+        <button className="primary" onClick={continueBudget}>
+          {view === financeViews.budgetSetup && step < 2
+            ? 'Distribuir el restante'
+            : 'Revisar presupuesto'}
+          <ArrowRightIcon />
+        </button>
       )}
     </>
   );

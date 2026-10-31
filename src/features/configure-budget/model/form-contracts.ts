@@ -7,6 +7,11 @@ export interface BudgetSetupScreenProps {
   step: number;
   error: string;
   proposalMessage?: string;
+  proposalConfirmation: boolean;
+  confirmProposal: () => void;
+  cancelProposal: () => void;
+  budgetFunds: number;
+  preview: FinanceTotals;
   balanceDate: string;
   rebase: boolean;
   catKind: Cat['kind'];

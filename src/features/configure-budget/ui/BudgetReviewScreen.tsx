@@ -21,15 +21,15 @@ export function BudgetReviewScreen(props: BudgetReviewScreenProps) {
     <>
       <div className="page-heading">
         <span className="eyebrow">TU PRESUPUESTO</span>
-        <h1>Todo empieza con un plan.</h1>
-        <p>Revisa los importes para {monthName(month)}.</p>
+        <h1>Revisa tu presupuesto.</h1>
+        <p>Así quedaría tu presupuesto de {monthName(month)}.</p>
       </div>
       <div className="income-summary">
         <span>
           {mode === 'salary'
             ? 'Sueldo neto mensual'
             : rebase
-              ? 'Saldo declarado'
+              ? 'Saldo que indicaste'
               : 'Saldo actual'}
         </span>
         <b>{money(budgetFunds)}</b>
@@ -39,8 +39,12 @@ export function BudgetReviewScreen(props: BudgetReviewScreenProps) {
         <b>{money(planTotal(draft.filter((c) => c.kind === 'fixed')))}</b>
       </div>
       <div className="income-summary">
-        <span>Límites variables y metas de ahorro</span>
-        <b>{money(planTotal(draft.filter((c) => c.kind !== 'fixed')))}</b>
+        <span>Gastos variables previstos</span>
+        <b>{money(planTotal(draft.filter((c) => c.kind === 'variable')))}</b>
+      </div>
+      <div className="income-summary">
+        <span>Metas de ahorro</span>
+        <b>{money(planTotal(draft.filter((c) => c.kind === 'saving')))}</b>
       </div>
       <div className="allocation">
         <span>Presupuesto del mes</span>
@@ -48,15 +52,42 @@ export function BudgetReviewScreen(props: BudgetReviewScreenProps) {
       </div>
       <div className="income-summary">
         <span>
-          {mode === 'salary'
-            ? 'Sin asignar del sueldo'
-            : 'Saldo fuera del presupuesto'}
+          {preview.unallocated < 0
+            ? mode === 'salary'
+              ? 'Asignado por encima del sueldo'
+              : 'Falta para cubrir el plan'
+            : 'Por distribuir'}
         </span>
-        <b>{money(preview.unallocated)}</b>
+        <b>{money(Math.abs(preview.unallocated))}</b>
       </div>
+      <details className="budget-details">
+        <summary>Ver detalle por categoría</summary>
+        {(['fixed', 'variable', 'saving'] as const).map((kind) => {
+          const categories = draft.filter((c) => c.kind === kind);
+          return (
+            categories.length > 0 && (
+              <section className="budget-category-group" key={kind}>
+                <h2>
+                  {kind === 'fixed'
+                    ? 'Pagos fijos'
+                    : kind === 'variable'
+                      ? 'Gastos variables'
+                      : 'Metas de ahorro'}
+                </h2>
+                {categories.map((c) => (
+                  <div className="income-summary" key={c.id}>
+                    <span>{c.name}</span>
+                    <b>{money(c.budget)}</b>
+                  </div>
+                ))}
+              </section>
+            )
+          );
+        })}
+      </details>
       <p className="hint">
-        Guardar este plan no descuenta dinero. El saldo cambia cuando registras
-        pagos, gastos, aportes de ahorro o ingresos.
+        Asignar estos importes no registra pagos ni gastos. Tu saldo refleja los
+        fondos y movimientos que has registrado.
       </p>
       {error && (
         <p role="alert" className="error">
@@ -64,22 +95,31 @@ export function BudgetReviewScreen(props: BudgetReviewScreenProps) {
         </p>
       )}
       <div className="allocation">
-        <span>Saldo actual al guardar</span>
+        <span>Saldo actual</span>
         <strong className={preview.currentBalance < 0 ? 'negative' : ''}>
           {money(preview.currentBalance)}
         </strong>
       </div>
+      {mode === 'salary' &&
+        preview.unallocated < 0 &&
+        preview.shortfall === 0 && (
+          <p className="proposal-message" role="status">
+            Asignaste {money(-preview.unallocated)} por encima de tu sueldo. Tus
+            ingresos adicionales o el ahorro que recuperaste este mes cubren la
+            diferencia.
+          </p>
+        )}
       {preview.shortfall > 0 && (
         <p className="funding-warning" role="status">
-          Tu plan supera los fondos en {money(preview.shortfall)}. Puedes
-          guardar tus compromisos y ajustar el plan después.
+          Te faltan {money(preview.shortfall)} para cubrir el plan. Puedes
+          guardarlo y ajustar los importes después.
         </p>
       )}
       {mode === 'balance' && rebase && (
         <p className="hint">
-          Saldo declarado al {balanceDate}: {money(Number(income))}. Se incluyen{' '}
-          {includedMovements} movimientos anteriores o de esa fecha. Los
-          posteriores se aplican al saldo.
+          Saldo que indicaste al {balanceDate}: {money(Number(income))}. Se
+          incluyen {includedMovements} movimientos ya registrados hasta esa
+          fecha. Los posteriores modificarán el saldo.
         </p>
       )}
       <button className="primary" onClick={saveBudget}>
