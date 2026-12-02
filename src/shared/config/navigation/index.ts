@@ -27,6 +27,7 @@ export const financeViews = {
   draftResume: 'draftresume',
   leaveBudget: 'leavebudget',
   balanceBreakdown: 'breakdown',
+  monthSummary: 'summary',
   settings: 'profile',
   resetDemo: 'reset',
 } as const;

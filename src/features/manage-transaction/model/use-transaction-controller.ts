@@ -6,7 +6,7 @@ import {
   isIncome,
   savedBalance,
 } from '../../../entities/finance';
-import { money, todayDate } from '../../../shared/lib';
+import { cents, money, todayDate } from '../../../shared/lib';
 import { buildTransaction } from './build-transaction';
 import { removeTransaction } from './remove-transaction';
 import type { TransactionContext } from './ports';
@@ -114,6 +114,24 @@ export function useTransactionController({
     setAmount(String(Math.max(0, category.budget - spent(category.id))));
     setDescription('Pago mensual');
   }
+  async function payFixedNow(target: Cat) {
+    const pendingAmount = Math.max(0, cents(target.budget - spent(target.id)));
+    if (pendingAmount <= 0) return;
+    const result = buildTransaction(data, month, {
+      amount: String(pendingAmount),
+      date: defaultTransactionDate(month),
+      category: target.id,
+      description: 'Pago mensual',
+      editId: null,
+    });
+    if ('error' in result) {
+      setError(result.error);
+      return;
+    }
+    if (!(await commit({ ...data, tx: result.transactions }))) return;
+    setUndo(result.transaction.id);
+    flash('Pagaste ' + money(pendingAmount) + ' de ' + target.name);
+  }
   function changeTransactionType(type: string) {
     setCategory(
       type === 'withdrawal'
@@ -147,6 +165,7 @@ export function useTransactionController({
     deleteTransaction,
     undoLastTransaction,
     beginFixedPayment,
+    payFixedNow,
     changeTransactionType,
     clearUndo,
   };

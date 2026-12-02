@@ -9,6 +9,7 @@ export interface TransactionScreenProps {
   date: string;
   editId: string | null;
   cats: Cat[];
+  frequentCategories: Cat[];
   balanceMode: boolean;
   checkpointMonth: Month | undefined;
   recoverableAtDate: number;

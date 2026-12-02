@@ -66,8 +66,10 @@ export function createFlowProps(context: WorkspaceContext) {
     FixedPaymentsScreen: {
       cats: context.selected.cats,
       pending: context.selected.pending,
+      error: context.feedback.error,
       spent: context.selected.spent,
       beginFixedPayment: context.transactions.beginFixedPayment,
+      payFixedNow: context.transactions.payFixedNow,
     },
     LeaveBudgetScreen: {
       continueEditing: context.budget.continueEditing,
@@ -103,6 +105,7 @@ export function createFlowProps(context: WorkspaceContext) {
       date: context.transactions.date,
       editId: context.transactions.editId,
       cats: context.selected.cats,
+      frequentCategories: context.selected.frequentCategories,
       balanceMode: context.selected.balanceMode,
       checkpointMonth: context.selected.checkpointMonth,
       recoverableAtDate: context.transactions.recoverableAtDate,

@@ -27,12 +27,6 @@ export function HomePage(props: HomePageProps) {
     <>
       <section className="balance">
         <h1>Así va tu mes.</h1>
-        <div className="income-summary">
-          <span>
-            {balanceMode ? 'Saldo de referencia' : 'Sueldo neto del mes'}
-          </span>
-          <b>{money(totals.cashflow.reference)}</b>
-        </div>
         <p>Saldo actual{balanceMode ? '' : ' del mes'}</p>
         <div
           className={'balance-number ' + (currentBalance < 0 ? 'negative' : '')}
@@ -43,30 +37,40 @@ export function HomePage(props: HomePageProps) {
           Después de tus movimientos registrados. Los pagos pendientes aún no
           están descontados.
         </p>
+        <div className="income-summary">
+          <span>
+            {balanceMode ? 'Saldo de referencia' : 'Sueldo neto del mes'}
+          </span>
+          <b>{money(totals.cashflow.reference)}</b>
+        </div>
         {pending > 0 && (
           <p role="status">
             Tienes {money(pending)} en pagos fijos pendientes.
           </p>
         )}
-        <button
-          className="text-btn"
-          onClick={() => go(financeViews.balanceBreakdown)}
-        >
-          Ver cómo se calcula
-        </button>
         {totals.shortfall > 0 && (
           <p className="funding-warning" role="status">
             Faltan {money(totals.shortfall)} para cubrir el plan del mes. Tus
             compromisos siguen registrados.
           </p>
         )}
+        <div className="balance-links">
+          <button
+            className="text-btn"
+            onClick={() => go(financeViews.balanceBreakdown)}
+          >
+            Ver cómo se calcula
+          </button>
+          <button
+            className="text-btn"
+            onClick={() => go(financeViews.monthSummary)}
+          >
+            Ver resumen del mes
+          </button>
+        </div>
         <button className="primary" onClick={() => begin()}>
           <PlusIcon />
-          Registrar gasto
-        </button>
-        <button className="secondary" onClick={() => begin('income')}>
-          <PlusIcon />
-          Registrar ingreso adicional
+          Registrar movimiento
         </button>
       </section>
       <section className="today">
