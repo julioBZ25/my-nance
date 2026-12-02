@@ -3,25 +3,25 @@ import {
   financeViews,
 } from '../../../../shared/config/navigation';
 import { CheckIcon } from '@radix-ui/react-icons';
-import { monthName } from '../../../../shared/lib';
+import { monthTitle, todayDate } from '../../../../shared/lib';
+import { pickerMonths } from '../../model/picker-months';
 export interface MonthPickerScreenProps {
+  month: string;
   configuredMonths: string[];
   setMonth: (value: string) => void;
   go: NavigateFinance;
 }
 
 export function MonthPickerScreen(props: MonthPickerScreenProps) {
-  const { configuredMonths, setMonth, go } = props;
+  const { month, configuredMonths, setMonth, go } = props;
   return (
     <>
       <div className="page-heading">
         <h1>Cada mes tiene su historia.</h1>
         <p>Consulta tu historial o prepara el siguiente mes.</p>
       </div>
-      {Array.from({ length: 15 }, (_, i) => {
-        const d = new Date(2026, 9 + i, 1),
-          m = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-        return (
+      {pickerMonths(configuredMonths, month, todayDate().slice(0, 7)).map(
+        (m) => (
           <button
             className="month-option"
             key={m}
@@ -30,15 +30,15 @@ export function MonthPickerScreen(props: MonthPickerScreenProps) {
               go(financeViews.main);
             }}
           >
-            <span>{monthName(m)}</span>
+            <span>{monthTitle(m)}</span>
             {configuredMonths.includes(m) ? (
               <CheckIcon />
             ) : (
               <span className="muted">Preparar</span>
             )}
           </button>
-        );
-      })}
+        ),
+      )}
     </>
   );
 }

@@ -82,7 +82,7 @@ export function HomePage(props: HomePageProps) {
               : 'Sin movimientos de hoy en este mes'}
           </h2>
           <span>
-            Total: <b>{money(today.reduce((s, t) => s + t.amount, 0))}</b>
+            Gastado hoy: <b>{money(today.reduce((s, t) => s + t.amount, 0))}</b>
           </span>
         </div>
         {today.length ? (

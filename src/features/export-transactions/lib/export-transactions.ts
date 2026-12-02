@@ -1,5 +1,13 @@
 import { type Store, isIncome } from '../../../entities/finance';
-export function exportTransactions(data: Store) {
+
+const formulaStart = /^[=+\-@\t\r]/;
+
+function cell(value: string) {
+  const safe = formulaStart.test(value) ? "'" + value : value;
+  return '"' + safe.replaceAll('"', '""') + '"';
+}
+
+export function buildTransactionsCsv(data: Store) {
   const lines = [
     ['Fecha', 'Tipo', 'Categoría', 'Descripción', 'Importe'],
     ...data.tx.map((t) => [
@@ -22,16 +30,16 @@ export function exportTransactions(data: Store) {
       String(t.amount),
     ]),
   ];
-  const csv =
-    '\uFEFF' +
-    lines
-      .map((l) => l.map((x) => '"' + x.replaceAll('"', '""') + '"').join(','))
-      .join('\r\n');
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(
-    new Blob([csv], { type: 'text/csv;charset=utf-8;' }),
+  return '﻿' + lines.map((line) => line.map(cell).join(',')).join('\r\n');
+}
+
+export function exportTransactions(data: Store) {
+  const url = URL.createObjectURL(
+    new Blob([buildTransactionsCsv(data)], { type: 'text/csv;charset=utf-8;' }),
   );
-  a.download = 'my-nance-movimientos.csv';
-  a.click();
-  URL.revokeObjectURL(a.href);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'my-nance-movimientos.csv';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }

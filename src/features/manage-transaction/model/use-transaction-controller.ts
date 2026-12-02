@@ -38,6 +38,8 @@ export function useTransactionController({
     setEditId(null);
     setUndo(null);
   }, [month]);
+  const defaultCategory = () =>
+    cats.find((x) => x.kind === 'variable')?.id || cats[0]?.id || 'food';
   function begin(c = 'food', t?: Tx) {
     setCategory(
       t?.kind === 'withdrawal'
@@ -48,7 +50,7 @@ export function useTransactionController({
             ? c
             : cats.some((x) => x.id === c)
               ? c
-              : cats[0]?.id || c,
+              : defaultCategory(),
     );
     setAmount(t ? String(t.amount) : '');
     setDescription(t?.description || '');
@@ -118,7 +120,7 @@ export function useTransactionController({
         ? 'withdrawal'
         : type === 'income'
           ? 'income'
-          : cats[0]?.id || 'food',
+          : defaultCategory(),
     );
   }
   function clearUndo() {

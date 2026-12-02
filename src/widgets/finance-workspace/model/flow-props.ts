@@ -75,6 +75,7 @@ export function createFlowProps(context: WorkspaceContext) {
       discardBudgetChanges: context.budget.discardBudgetChanges,
     },
     MonthPickerScreen: {
+      month: context.navigation.month,
       configuredMonths: context.configuredMonths,
       setMonth: context.navigation.setMonth,
       go: context.navigation.go,

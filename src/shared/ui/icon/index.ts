@@ -1,1 +1,1 @@
-export { CategoryIcon } from './CategoryIcon';
+export { CategoryIcon, categoryIcons } from './CategoryIcon';
