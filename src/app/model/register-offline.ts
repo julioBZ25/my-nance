@@ -1,10 +1,19 @@
 let waiting: ServiceWorker | null = null;
+let nextCommit: string | null = null;
 const listeners = new Set<() => void>();
 
 function track(worker: ServiceWorker | null) {
   if (!worker || !navigator.serviceWorker.controller) return;
   waiting = worker;
   listeners.forEach((listener) => listener());
+  void fetch('/version.json', { cache: 'no-store' })
+    .then((response) => (response.ok ? response.json() : null))
+    .then((info: { commit?: unknown } | null) => {
+      if (typeof info?.commit !== 'string') return;
+      nextCommit = info.commit;
+      listeners.forEach((listener) => listener());
+    })
+    .catch(() => {});
 }
 
 export function subscribeUpdate(listener: () => void) {
@@ -15,6 +24,7 @@ export function subscribeUpdate(listener: () => void) {
 }
 
 export const hasUpdate = () => waiting !== null;
+export const getNextCommit = () => nextCommit;
 
 export function applyUpdate() {
   if (!waiting) return;
