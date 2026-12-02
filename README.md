@@ -23,7 +23,7 @@ My-nance diferencia el dinero disponible de lo que se planea gastar. Configurar 
 - **Movimientos:** ingresos adicionales, gastos, aportes y recuperación de ahorro; edición, eliminación y opción de deshacer el último movimiento nuevo.
 - **Saldo explicado:** separación entre saldo actual, importes previstos y pagos fijos pendientes, evitando descontar un gasto dos veces.
 - **Elección de almacenamiento:** modo Local con IndexedDB o Cloud con Supabase, conservada por cuenta y navegador.
-- **Exportación:** descarga de movimientos en CSV.
+- **Exportación y respaldo:** movimientos en CSV y respaldo completo en JSON que se puede restaurar desde el perfil.
 
 ## Decisiones de ingeniería
 
@@ -53,7 +53,7 @@ flowchart LR
 
 Cambiar el modo **reemplaza el destino completo y conserva el origen**. Si Cloud cambió respecto de la revisión descargada, se solicita una confirmación adicional. El servidor vuelve a comprobar la revisión al guardar; no se fusionan movimientos ni presupuestos.
 
-En Cloud, los guardados próximos se agrupan y se envían de uno en uno. Los errores conservan los cambios pendientes de esa pestaña y ofrecen recuperación explícita; no hay reintentos continuos ni actualización en tiempo real entre dispositivos.
+En Cloud, los guardados próximos se agrupan y se envían de uno en uno. Los pendientes se conservan en este navegador aunque se cierre, y una pestaña nueva recupera los de pestañas cerradas. Tras un fallo de red se reintenta una vez al recuperar la conexión; los conflictos y límites requieren acción explícita. No hay actualización en tiempo real entre dispositivos.
 
 ![Confirmación explícita antes de reemplazar los datos de Cloud](docs/assets/storage-transfer.png)
 
@@ -135,13 +135,15 @@ pnpm preview:web
 pnpm check:architecture
 pnpm check:runtime
 pnpm format:check
+pnpm lint
+pnpm test
 pnpm build
 pnpm build:web
 ```
 
 Los controles comprueban límites de arquitectura, integridad del simulador, formato, TypeScript y ambas compilaciones. El workflow Quality ejecuta las comprobaciones definidas en [GitHub Actions](.github/workflows).
 
-La validación manual incluye navegación móvil, persistencia tras recarga, registro local sin servidor y escenarios de transferencia con IndexedDB real y nube simulada: cambios concurrentes, confirmaciones antiguas y fallos de conexión. **Actualmente no hay una suite de pruebas automatizadas de comportamiento**; estos controles no equivalen a cobertura funcional completa.
+La validación manual incluye navegación móvil, persistencia tras recarga, registro local sin servidor y escenarios de transferencia con IndexedDB real y nube simulada: cambios concurrentes, confirmaciones antiguas y fallos de conexión. Vitest cubre cálculos financieros, reglas de movimientos, propuesta 50/30/20, sincronización y respaldo; no hay pruebas end-to-end automatizadas.
 
 ## Seguridad y límites actuales
 
@@ -149,7 +151,7 @@ La validación manual incluye navegación móvil, persistencia tras recarga, reg
 - La distribución web prepara CSP y cabeceras de seguridad. La configuración del frontend utiliza únicamente una clave publishable.
 - IndexedDB separa las bases por proyecto y usuario; no cifra los registros con una contraseña propia. El acceso local recordado supone un dispositivo de confianza.
 - El modo local no recupera información si se borra el almacenamiento del navegador o se pierde el dispositivo. La persistencia solicitada al navegador puede rechazarse.
-- Los pendientes cloud usan `sessionStorage`: no son un respaldo permanente ni una garantía de recuperación al cerrar el navegador.
+- Los pendientes cloud usan `localStorage` por pestaña: sobreviven al cierre del navegador en este dispositivo, pero no sustituyen al respaldo JSON.
 - No hay conexión bancaria, cobros, conciliación entre copias ni sincronización en tiempo real. Cloud está habilitado sin paywall durante esta etapa.
 
 Los controles de consumo son propios de la aplicación; no garantizan un techo de facturación de los proveedores. Consulta [seguridad y consumo](docs/development/security-and-costs.md).

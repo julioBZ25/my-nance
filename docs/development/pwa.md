@@ -12,7 +12,7 @@ La app instalada puede tener almacenamiento y sesión separados de Safari. No se
 
 El service worker se registra solo en la compilación web. Precarga HTML, archivos compilados, fuentes, manifiesto e iconos. No guarda respuestas de Auth ni datos de las API. Las finanzas siguen en IndexedDB o Supabase según el modo seleccionado.
 
-Las navegaciones controladas abren el HTML de la misma versión que sus recursos en caché. Así una actualización no mezcla HTML nuevo con archivos antiguos. El nuevo worker espera al cierre de las ventanas controladas, sin skipWaiting ni recarga forzada. Al cerrar todas las ventanas de la app y volver a abrirla puede activarse la versión nueva. El registro comprueba actualizaciones al abrir; no hay sondeo periódico.
+Las navegaciones controladas abren el HTML de la misma versión que sus recursos en caché. Así una actualización no mezcla HTML nuevo con archivos antiguos. Cuando el nuevo worker queda instalado, la app muestra «Hay una nueva versión de My-nance» con el botón «Actualizar». Solo al pulsarlo se envía SKIP_WAITING y se recarga; la advertencia de cambios pendientes sigue aplicando. Al cerrar todas las ventanas de la app y volver a abrirla puede activarse la versión nueva. El registro comprueba actualizaciones al abrir; no hay sondeo periódico.
 
 El primer acceso y la preparación de la caché requieren internet. El modo Local recordado permite aperturas posteriores sin conexión; Cloud y el inicio de sesión siguen necesitando conexión. El sistema o la persona pueden eliminar los datos del sitio.
 

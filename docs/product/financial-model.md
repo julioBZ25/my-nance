@@ -40,11 +40,13 @@ Si los fijos igualan o superan el sueldo, no reemplaza el borrador y explica que
 
 La reorganización FSD conserva estas claves y sus datos. El borrador no cambia saldos hasta guardar. El primer uso separa demo y configuración personal; reemplazar la demo se revisa antes de guardar. El CSV exporta movimientos, no constituye un respaldo completo del presupuesto ni del borrador.
 
-En la entrada web, los meses y movimientos se guardan en `finance_workspaces` por usuario autenticado. Los borradores y pendientes de sincronización usan sessionStorage con claves por proyecto y usuario, independientes de las claves de demo. No hay importación automática. Consulta [los ambientes](../development/environments.md) para conocer la recuperación y sus límites.
+En la entrada web, los meses y movimientos se guardan en `finance_workspaces` por usuario autenticado. Los borradores usan sessionStorage y los pendientes de sincronización localStorage por pestaña, con claves por proyecto y usuario, independientes de las claves de demo. No hay importación automática. Consulta [los ambientes](../development/environments.md) para conocer la recuperación y sus límites.
+
+El respaldo JSON del perfil (`app: "my-nance"`, `format: 1`) contiene meses y movimientos. Restaurarlo valida los datos y reemplaza el estado completo tras confirmación; no incluye borradores.
 
 ## Texto del flujo
 
-- Inicio: «Sueldo neto del mes» y «Saldo actual del mes»; en modo saldo, «Saldo de referencia» y «Saldo actual».
+- Inicio: «Saldo actual del mes» como cifra principal y «Sueldo neto del mes» como referencia; en modo saldo, «Saldo actual» y «Saldo de referencia». Una sola acción «Registrar movimiento».
 - Aclaración: «Después de tus movimientos registrados. Los pagos pendientes aún no están descontados».
 - Pendientes: «Estos importes están previstos y todavía no se han descontado de tu saldo. Registra cada pago cuando lo realices».
 - Revisión: «Guardar este plan no descuenta dinero. El saldo cambia cuando registras pagos, gastos, aportes de ahorro o ingresos».
