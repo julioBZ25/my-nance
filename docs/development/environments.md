@@ -34,7 +34,7 @@ Deploy dev es manual, solo desde `develop-pe`, y exige `build:dev`, que rechaza 
 
 Para el workflow manual de respaldo, configura en el repositorio privado de GitHub los secretos `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID`, con permisos mínimos para el Worker. El destino es `my-nance-dev`, con assets estáticos y fallback SPA. No hay configuración de producción. El despliegue automático de dev se realiza desde Workers Builds, descrito en Ramas.
 
-En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. El despliegue dev está publicado y verificado en `https://my-nance-dev.jbzuloaga.workers.dev/`. La revisión vigente se consulta en el historial de Cloudflare Builds; no se fija un identificador histórico como versión actual en esta documentación.
+En local, `pnpm exec wrangler login` renueva la sesión y `pnpm deploy:dev` compila y despliega. El despliegue dev está publicado y verificado en `https://my-nance-dev.jbzuloaga.workers.dev/`. La revisión vigente se consulta en `/version.json` (versión, commit, rama y fecha de build, sin caché) o al final del perfil. El commit proviene de `WORKERS_CI_COMMIT_SHA` en Workers Builds, de `GITHUB_SHA` en Actions o de git en local.
 
 La sesión local de Wrangler está activa mediante OAuth, con permisos de lectura de cuenta/usuario y escritura de scripts/rutas de Workers. No se copiaron credenciales OAuth al repositorio ni a GitHub. El despliegue manual desde el equipo está validado; el workflow de GitHub sigue necesitando los secretos de Cloudflare indicados arriba.
 

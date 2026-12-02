@@ -16,6 +16,8 @@ Las navegaciones controladas abren el HTML de la misma versión que sus recursos
 
 El primer acceso y la preparación de la caché requieren internet. El modo Local recordado permite aperturas posteriores sin conexión; Cloud y el inicio de sesión siguen necesitando conexión. El sistema o la persona pueden eliminar los datos del sitio.
 
+El aviso de actualización consulta `/version.json` y muestra el commit nuevo. Tras pulsar «Actualizar», el perfil debe mostrar ese mismo commit. `/version.json` no entra en la caché del service worker.
+
 ## Verificación
 
 Ejecuta pnpm build:web y sirve dist/web por HTTPS o localhost con retorno de rutas a index.html. pnpm dev:web no registra el worker. Comprueba manifiesto e iconos, instalación y reapertura, login de Google desde el icono, rutas internas, reapertura local sin conexión y actualización con una ventana antigua abierta.
