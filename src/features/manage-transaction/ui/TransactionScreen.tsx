@@ -15,6 +15,7 @@ export function TransactionScreen(props: TransactionScreenProps) {
     date,
     editId,
     cats,
+    frequentCategories,
     balanceMode,
     checkpointMonth,
     recoverableAtDate,
@@ -84,6 +85,26 @@ export function TransactionScreen(props: TransactionScreenProps) {
             <option value="withdrawal">Recuperar ahorro</option>
           </select>
         </label>
+        {!['income', 'withdrawal'].includes(category) &&
+          frequentCategories.length > 0 && (
+            <div
+              className="category-chips"
+              role="group"
+              aria-label="Categorías frecuentes"
+            >
+              {frequentCategories.map((c) => (
+                <button
+                  type="button"
+                  key={c.id}
+                  className={c.id === category ? 'chip active' : 'chip'}
+                  aria-pressed={c.id === category}
+                  onClick={() => setCategory(c.id)}
+                >
+                  {c.name}
+                </button>
+              ))}
+            </div>
+          )}
         {!['income', 'withdrawal'].includes(category) && (
           <label className="field">
             Categoría

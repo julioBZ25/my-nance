@@ -19,6 +19,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm check:architecture && pnpm check:runtime && pnpm format:check
+      - run: pnpm check:architecture && pnpm check:runtime && pnpm format:check && pnpm lint && pnpm test
       - run: pnpm build
       - run: pnpm build:web

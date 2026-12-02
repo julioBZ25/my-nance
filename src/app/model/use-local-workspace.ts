@@ -16,6 +16,7 @@ export function useLocalWorkspace(userId: string) {
   useEffect(() => {
     let active = true;
     let close: (() => void) | undefined;
+    // oxlint-disable-next-line react/set-state-in-effect
     setRepository(undefined);
     setError('');
     void openLocalFinance(namespace)

@@ -38,6 +38,14 @@ export function selectFinanceMonth(data: Store, month: string) {
       cats.find((c) => c.id === t.category)?.kind !== 'saving',
   );
   const recoverableSavings = Math.max(0, savedBalance(data, month + '-31'));
+  const usage = new Map<string, number>();
+  for (const t of tx) usage.set(t.category, (usage.get(t.category) ?? 0) + 1);
+  const frequentCategories = cats
+    .filter((c) => c.kind === 'variable')
+    .map((c, index) => ({ c, index, count: usage.get(c.id) ?? 0 }))
+    .sort((a, b) => b.count - a.count || a.index - b.index)
+    .slice(0, 4)
+    .map(({ c }) => c);
   return {
     current,
     cats,
@@ -52,6 +60,7 @@ export function selectFinanceMonth(data: Store, month: string) {
     checkpointMonth,
     today,
     recoverableSavings,
+    frequentCategories,
   };
 }
 export type SelectedFinanceMonth = ReturnType<typeof selectFinanceMonth>;

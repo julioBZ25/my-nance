@@ -1,6 +1,6 @@
 import type { Cat, Store } from './types';
 export const base: Cat[] = [
-  ['home', 'Departamento', 1300, 0],
+  ['home', 'Departamento', 1300, 6],
   ['internet', 'Internet', 107, 3],
   ['phone', 'Celulares', 105, 3],
   ['power', 'Luz', 100, 3],

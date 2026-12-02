@@ -1,4 +1,6 @@
 import type { WorkspaceContext } from './workspace-context';
+import { summarizeMonth } from '../../../entities/finance';
+import { shiftMonth, todayDate } from '../../../shared/lib';
 export function createFlowProps(context: WorkspaceContext) {
   return {
     BalanceBreakdownScreen: {
@@ -66,8 +68,10 @@ export function createFlowProps(context: WorkspaceContext) {
     FixedPaymentsScreen: {
       cats: context.selected.cats,
       pending: context.selected.pending,
+      error: context.feedback.error,
       spent: context.selected.spent,
       beginFixedPayment: context.transactions.beginFixedPayment,
+      payFixedNow: context.transactions.payFixedNow,
     },
     LeaveBudgetScreen: {
       continueEditing: context.budget.continueEditing,
@@ -75,9 +79,18 @@ export function createFlowProps(context: WorkspaceContext) {
       discardBudgetChanges: context.budget.discardBudgetChanges,
     },
     MonthPickerScreen: {
+      month: context.navigation.month,
       configuredMonths: context.configuredMonths,
       setMonth: context.navigation.setMonth,
       go: context.navigation.go,
+    },
+    MonthSummaryScreen: {
+      summary: summarizeMonth(context.data, context.navigation.month),
+      isPastMonth: context.navigation.month < todayDate().slice(0, 7),
+      nextMonthConfigured: context.configuredMonths.includes(
+        shiftMonth(context.navigation.month, 1),
+      ),
+      prepareNextMonth: context.actions.prepareNextMonth,
     },
     PersonalStartScreen: {
       go: context.navigation.go,
@@ -102,6 +115,7 @@ export function createFlowProps(context: WorkspaceContext) {
       date: context.transactions.date,
       editId: context.transactions.editId,
       cats: context.selected.cats,
+      frequentCategories: context.selected.frequentCategories,
       balanceMode: context.selected.balanceMode,
       checkpointMonth: context.selected.checkpointMonth,
       recoverableAtDate: context.transactions.recoverableAtDate,

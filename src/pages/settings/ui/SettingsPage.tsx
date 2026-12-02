@@ -1,8 +1,16 @@
 import { financeViews } from '../../../shared/config/navigation';
-import { DownloadIcon, ResetIcon } from '@radix-ui/react-icons';
+import { DownloadIcon, ResetIcon, UploadIcon } from '@radix-ui/react-icons';
 import type { SettingsPageProps } from '../model/props';
 export function SettingsPage(props: SettingsPageProps) {
-  const { personal, go, exportCSV, changeSituation, cloud } = props;
+  const {
+    personal,
+    go,
+    exportCSV,
+    exportBackup,
+    importBackup,
+    changeSituation,
+    cloud,
+  } = props;
   return (
     <>
       <div className="page-heading">
@@ -53,7 +61,8 @@ export function SettingsPage(props: SettingsPageProps) {
           <>
             <h2>Datos</h2>
             <p className="hint">
-              Descarga tus movimientos para consultarlos en una hoja de cálculo.
+              Descarga tus movimientos en CSV o un respaldo completo para
+              restaurarlo después.
             </p>
           </>
         )}
@@ -61,6 +70,27 @@ export function SettingsPage(props: SettingsPageProps) {
           <DownloadIcon />
           Exportar movimientos CSV
         </button>
+        <button className="secondary" onClick={exportBackup}>
+          <DownloadIcon />
+          Descargar respaldo completo
+        </button>
+        <label className="secondary file-button">
+          <UploadIcon />
+          Restaurar respaldo
+          <input
+            type="file"
+            accept="application/json,.json"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = '';
+              if (file) void importBackup(file);
+            }}
+          />
+        </label>
+        <p className="hint">
+          El respaldo incluye presupuestos y movimientos, no borradores.
+          Restaurarlo reemplaza todos tus datos actuales.
+        </p>
       </section>
       {props.accountPanel && (
         <section className="profile-section">

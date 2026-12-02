@@ -1,0 +1,22 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "oxc"],
+  "categories": {
+    "correctness": "error"
+  },
+  "rules": {
+    "no-empty": ["error", { "allowEmptyCatch": true }],
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn"
+  },
+  "ignorePatterns": [
+    "src/mobile/**",
+    "src/App.tsx",
+    "src/main.tsx",
+    "scripts/check-mobile-runtime.mjs",
+    "scripts/update-mobile-runtime-lock.mjs",
+    "scripts/prepare-sites-build.mjs",
+    "dist/**",
+    "worker/**"
+  ]
+}

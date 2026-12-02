@@ -56,7 +56,7 @@ export function useBudgetController({
     selectTab,
     go,
     hideKeyboard,
-    draftReturn,
+    draftReturn: draftReturnRef,
   } = navigation;
   const { current, previousBudget, totals } = selected;
   const { setError, setNotice, flash } = feedback;
@@ -320,8 +320,8 @@ export function useBudgetController({
     go(financeViews.budgetSetup);
   }
   function continueEditing() {
-    if (draftReturn.current === financeViews.draftResume) resumeDraft();
-    else go(draftReturn.current);
+    if (draftReturnRef.current === financeViews.draftResume) resumeDraft();
+    else go(draftReturnRef.current);
   }
   function keepDraftAndLeave() {
     draftActive.current = false;
@@ -332,7 +332,7 @@ export function useBudgetController({
     go(financeViews.main);
   }
   function requestDraftDiscard() {
-    draftReturn.current = financeViews.draftResume;
+    draftReturnRef.current = financeViews.draftResume;
     go(financeViews.leaveBudget);
   }
   const includedMovements = fresh

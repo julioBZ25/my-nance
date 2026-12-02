@@ -6,7 +6,7 @@ import {
   isIncome,
   savedBalance,
 } from '../../../entities/finance';
-import { money, todayDate } from '../../../shared/lib';
+import { cents, money, todayDate } from '../../../shared/lib';
 import { buildTransaction } from './build-transaction';
 import { removeTransaction } from './remove-transaction';
 import type { TransactionContext } from './ports';
@@ -31,12 +31,15 @@ export function useTransactionController({
   const [date, setDate] = useState(() => defaultTransactionDate(month));
   const [editId, setEditId] = useState<string | null>(null);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     setDate(defaultTransactionDate(month));
     setAmount('');
     setDescription('');
     setEditId(null);
     setUndo(null);
   }, [month]);
+  const defaultCategory = () =>
+    cats.find((x) => x.kind === 'variable')?.id || cats[0]?.id || 'food';
   function begin(c = 'food', t?: Tx) {
     setCategory(
       t?.kind === 'withdrawal'
@@ -47,7 +50,7 @@ export function useTransactionController({
             ? c
             : cats.some((x) => x.id === c)
               ? c
-              : cats[0]?.id || c,
+              : defaultCategory(),
     );
     setAmount(t ? String(t.amount) : '');
     setDescription(t?.description || '');
@@ -111,13 +114,31 @@ export function useTransactionController({
     setAmount(String(Math.max(0, category.budget - spent(category.id))));
     setDescription('Pago mensual');
   }
+  async function payFixedNow(target: Cat) {
+    const pendingAmount = Math.max(0, cents(target.budget - spent(target.id)));
+    if (pendingAmount <= 0) return;
+    const result = buildTransaction(data, month, {
+      amount: String(pendingAmount),
+      date: defaultTransactionDate(month),
+      category: target.id,
+      description: 'Pago mensual',
+      editId: null,
+    });
+    if ('error' in result) {
+      setError(result.error);
+      return;
+    }
+    if (!(await commit({ ...data, tx: result.transactions }))) return;
+    setUndo(result.transaction.id);
+    flash('Pagaste ' + money(pendingAmount) + ' de ' + target.name);
+  }
   function changeTransactionType(type: string) {
     setCategory(
       type === 'withdrawal'
         ? 'withdrawal'
         : type === 'income'
           ? 'income'
-          : cats[0]?.id || 'food',
+          : defaultCategory(),
     );
   }
   function clearUndo() {
@@ -144,6 +165,7 @@ export function useTransactionController({
     deleteTransaction,
     undoLastTransaction,
     beginFixedPayment,
+    payFixedNow,
     changeTransactionType,
     clearUndo,
   };

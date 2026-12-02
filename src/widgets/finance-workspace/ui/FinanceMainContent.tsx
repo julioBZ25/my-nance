@@ -4,7 +4,7 @@ import {
   PersonIcon,
   ChevronDownIcon,
 } from '@radix-ui/react-icons';
-import { monthName } from '../../../shared/lib';
+import { monthTitle } from '../../../shared/lib';
 import type { FinanceShellProps } from '../model/shell-props';
 import type { ScreenProps } from '../model/workspace-props';
 import type { FinanceViews } from '../model/finance-views';
@@ -42,7 +42,7 @@ export function FinanceMainContent({
         </button>
       </header>
       <button className="month" onClick={() => go(financeViews.monthPicker)}>
-        {monthName(month)}
+        {monthTitle(month)}
         <ChevronDownIcon />
       </button>
       {hasDraft && (

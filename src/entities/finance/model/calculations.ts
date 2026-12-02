@@ -1,5 +1,5 @@
 import type { Cat, Tx, Month, Store } from './types';
-import { cents } from '../../../shared/lib';
+import { cents, toCents, fromCents } from '../../../shared/lib';
 export const isIncome = (t: Tx) => t.kind === 'income';
 export const isCredit = (t: Tx) => isIncome(t) || t.kind === 'withdrawal';
 export const planTotal = (cats: Cat[]) =>
@@ -44,143 +44,125 @@ function balanceLedger(data: Store, month: string) {
   );
   return { reference: (entry?.openingBalance || 0) + salary, movements };
 }
+type Flow = 'income' | 'withdrawal' | 'saving' | 'expense';
+type FlowSums = Record<Flow, number>;
+function categoryKinds(cats: Cat[]) {
+  return new Map(cats.map((c) => [c.id, c.kind]));
+}
+function flowOf(t: Tx, kinds: Map<string, Cat['kind']>): Flow {
+  if (t.kind === 'income') return 'income';
+  if (t.kind === 'withdrawal') return 'withdrawal';
+  if (t.kind === 'saving' || kinds.get(t.category) === 'saving')
+    return 'saving';
+  return 'expense';
+}
+function sumFlows(transactions: Tx[], kinds: Map<string, Cat['kind']>) {
+  const sums: FlowSums = { income: 0, withdrawal: 0, saving: 0, expense: 0 };
+  for (const t of transactions) sums[flowOf(t, kinds)] += toCents(t.amount);
+  return sums;
+}
 export function remainingBalance(data: Store, month: string): number {
   const ledger = balanceLedger(data, month);
-  return cents(
-    ledger.reference +
-      ledger.movements.reduce(
-        (sum, transaction) =>
-          sum +
-          (isCredit(transaction) ? transaction.amount : -transaction.amount),
-        0,
-      ),
+  return fromCents(
+    ledger.movements.reduce(
+      (sum, t) => sum + (isCredit(t) ? toCents(t.amount) : -toCents(t.amount)),
+      toCents(ledger.reference),
+    ),
   );
 }
 export function savedBalance(data: Store, date: string, excludeId?: string) {
-  return cents(
+  const kindsByMonth = new Map<string, Map<string, Cat['kind']>>();
+  const kindsFor = (month: string) => {
+    let kinds = kindsByMonth.get(month);
+    if (!kinds) {
+      kinds = categoryKinds(data.months[month]?.cats || []);
+      kindsByMonth.set(month, kinds);
+    }
+    return kinds;
+  };
+  return fromCents(
     data.tx
       .filter((t) => t.date <= date && t.id !== excludeId)
-      .reduce((s, t) => {
-        const cat = data.months[t.date.slice(0, 7)]?.cats.find(
-          (c) => c.id === t.category,
-        );
-        return (
-          s +
-          (t.kind === 'withdrawal'
-            ? -t.amount
-            : t.kind === 'saving' || (!isCredit(t) && cat?.kind === 'saving')
-              ? t.amount
-              : 0)
-        );
+      .reduce((sum, t) => {
+        const flow = flowOf(t, kindsFor(t.date.slice(0, 7)));
+        return flow === 'withdrawal'
+          ? sum - toCents(t.amount)
+          : flow === 'saving'
+            ? sum + toCents(t.amount)
+            : sum;
       }, 0),
   );
 }
 export function monthTotals(data: Store, month: string) {
   const current = data.months[month];
   const cats = current?.cats || [];
+  const kinds = categoryKinds(cats);
+  const balanceMode = current?.mode === 'balance';
   const tx = data.tx.filter((t) => t.date.slice(0, 7) === month);
-  const additional = tx.filter(isIncome).reduce((s, t) => s + t.amount, 0);
-  const recovered = tx
-    .filter((t) => t.kind === 'withdrawal')
-    .reduce((s, t) => s + t.amount, 0);
-  const expenses = tx
-    .filter(
-      (t) =>
-        !isCredit(t) &&
-        t.kind !== 'saving' &&
-        cats.find((c) => c.id === t.category)?.kind !== 'saving',
-    )
-    .reduce((s, t) => s + t.amount, 0);
-  const savings = tx
-    .filter(
-      (t) =>
-        !isCredit(t) &&
-        (t.kind === 'saving' ||
-          cats.find((c) => c.id === t.category)?.kind === 'saving'),
-    )
-    .reduce((s, t) => s + t.amount, 0);
-  const spent = expenses + savings;
+  const flows = sumFlows(tx, kinds);
+  const paidByCategory = new Map<string, number>();
+  for (const t of tx)
+    if (!isCredit(t))
+      paidByCategory.set(
+        t.category,
+        (paidByCategory.get(t.category) ?? 0) + toCents(t.amount),
+      );
   const pending = cats
     .filter((c) => c.kind === 'fixed')
     .reduce(
-      (s, c) =>
-        s +
-        Math.max(
-          0,
-          c.budget -
-            tx
-              .filter((t) => !isCredit(t) && t.category === c.id)
-              .reduce((a, t) => a + t.amount, 0),
-        ),
+      (sum, c) =>
+        sum + Math.max(0, toCents(c.budget) - (paidByCategory.get(c.id) ?? 0)),
       0,
     );
   const balance = remainingBalance(data, month);
-  const planned =
-    current?.mode === 'balance' ? planTotal(cats) : current?.income || 0;
-  const currentBalance = cents(
-    current?.mode === 'balance'
-      ? balance
-      : planned + additional + recovered - spent,
-  );
-  const applied =
-    current?.mode === 'balance'
-      ? balanceLedger(data, month).movements.filter(
-          (transaction) => transaction.date.slice(0, 7) === month,
-        )
-      : tx;
-  const cashflow = applied.reduce(
-    (sum, transaction) => {
-      if (isIncome(transaction)) sum.additional += transaction.amount;
-      else if (transaction.kind === 'withdrawal')
-        sum.recovered += transaction.amount;
-      else if (
-        transaction.kind === 'saving' ||
-        cats.find((category) => category.id === transaction.category)?.kind ===
-          'saving'
+  const balanceCents = toCents(balance);
+  const plan = toCents(planTotal(cats));
+  const planned = balanceMode ? plan : toCents(current?.income || 0);
+  const spent = flows.expense + flows.saving;
+  const currentBalance = balanceMode
+    ? balanceCents
+    : planned + flows.income + flows.withdrawal - spent;
+  const applied = balanceMode
+    ? sumFlows(
+        balanceLedger(data, month).movements.filter(
+          (t) => t.date.slice(0, 7) === month,
+        ),
+        kinds,
       )
-        sum.savings += transaction.amount;
-      else sum.expenses += transaction.amount;
-      return sum;
-    },
-    { additional: 0, recovered: 0, expenses: 0, savings: 0 },
-  );
-  const reference = cents(
+    : flows;
+  const reference =
     currentBalance -
-      cashflow.additional -
-      cashflow.recovered +
-      cashflow.expenses +
-      cashflow.savings,
+    applied.income -
+    applied.withdrawal +
+    applied.expense +
+    applied.saving;
+  const shortfall = Math.max(
+    0,
+    balanceMode
+      ? plan - spent - balanceCents
+      : plan - planned - flows.income - flows.withdrawal,
   );
-  const shortfall = cents(
-    Math.max(
-      0,
-      current?.mode === 'balance'
-        ? planTotal(cats) - spent - balance
-        : planTotal(cats) - planned - additional - recovered,
-    ),
-  );
-  const unallocated = cents(
-    current?.mode === 'balance'
-      ? balance - Math.max(0, planned + additional + recovered - spent)
-      : planned - planTotal(cats),
-  );
+  const unallocated = balanceMode
+    ? balanceCents -
+      Math.max(0, planned + flows.income + flows.withdrawal - spent)
+    : planned - plan;
   return {
-    unallocated,
-    additional: cents(additional),
-    pending: cents(pending),
+    unallocated: fromCents(unallocated),
+    additional: fromCents(flows.income),
+    pending: fromCents(pending),
     balance,
-    currentBalance,
+    currentBalance: fromCents(currentBalance),
     cashflow: {
-      reference,
-      additional: cents(cashflow.additional),
-      recovered: cents(cashflow.recovered),
-      expenses: cents(cashflow.expenses),
-      savings: cents(cashflow.savings),
+      reference: fromCents(reference),
+      additional: fromCents(applied.income),
+      recovered: fromCents(applied.withdrawal),
+      expenses: fromCents(applied.expense),
+      savings: fromCents(applied.saving),
     },
-    expenses: cents(expenses),
-    savings: cents(savings),
-    recovered: cents(recovered),
-    planned,
-    shortfall,
+    expenses: fromCents(flows.expense),
+    savings: fromCents(flows.saving),
+    recovered: fromCents(flows.withdrawal),
+    planned: fromCents(planned),
+    shortfall: fromCents(shortfall),
   };
 }

@@ -31,59 +31,9 @@ export function CloudApplication() {
     setLocalUser(null);
     navigate(appPaths.login, true);
   }
+  let client: ReturnType<typeof getSupabaseClient>;
   try {
-    const client = getSupabaseClient();
-    if (locked) return <LoginForm client={client} />;
-    if (localUser)
-      return (
-        <StorageWorkspace
-          key={localUser}
-          client={client}
-          userId={localUser}
-          authenticated={false}
-          online={online}
-          requireAuth={exit}
-          exit={() => {
-            setLocked(true);
-            exit();
-            void client.auth
-              .signOut({ scope: 'local' })
-              .then(() => exit())
-              .catch(() => exit());
-          }}
-        />
-      );
-    if (startedOffline && !online)
-      return (
-        <main className="auth-panel">
-          <h1>Conéctate para iniciar sesión.</h1>
-          <p>
-            El primer acceso requiere Google e internet. Si ya elegiste el modo
-            local, sus datos permanecen en este navegador.
-          </p>
-          <button onClick={() => window.location.reload()}>Reintentar</button>
-        </main>
-      );
-    return (
-      <AuthGate client={client}>
-        {(userId, email) => (
-          <StorageWorkspace
-            key={userId}
-            client={client}
-            userId={userId}
-            authenticated
-            email={email}
-            online={online}
-            requireAuth={exit}
-            exit={() => {
-              void client.auth.signOut({ scope: 'local' }).then(({ error }) => {
-                if (!error) exit();
-              });
-            }}
-          />
-        )}
-      </AuthGate>
-    );
+    client = getSupabaseClient();
   } catch {
     return (
       <main className="auth-panel">
@@ -95,4 +45,55 @@ export function CloudApplication() {
       </main>
     );
   }
+  if (locked) return <LoginForm client={client} />;
+  if (localUser)
+    return (
+      <StorageWorkspace
+        key={localUser}
+        client={client}
+        userId={localUser}
+        authenticated={false}
+        online={online}
+        requireAuth={exit}
+        exit={() => {
+          setLocked(true);
+          exit();
+          void client.auth
+            .signOut({ scope: 'local' })
+            .then(() => exit())
+            .catch(() => exit());
+        }}
+      />
+    );
+  if (startedOffline && !online)
+    return (
+      <main className="auth-panel">
+        <h1>Conéctate para iniciar sesión.</h1>
+        <p>
+          El primer acceso requiere Google e internet. Si ya elegiste el modo
+          local, sus datos permanecen en este navegador.
+        </p>
+        <button onClick={() => window.location.reload()}>Reintentar</button>
+      </main>
+    );
+  return (
+    <AuthGate client={client}>
+      {(userId, email) => (
+        <StorageWorkspace
+          key={userId}
+          client={client}
+          userId={userId}
+          authenticated
+          email={email}
+          online={online}
+          requireAuth={exit}
+          exit={() => {
+            void client.auth.signOut({ scope: 'local' }).then(({ error }) => {
+              if (!error) exit();
+            });
+          }}
+        />
+      )}
+    </AuthGate>
+  );
 }

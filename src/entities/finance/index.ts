@@ -25,3 +25,8 @@ export {
   createCloudFinanceRepository,
   type CloudSnapshot,
 } from './api/supabase-repository';
+export {
+  summarizeMonth,
+  type MonthSummary,
+  type CategorySummary,
+} from './model/month-summary';

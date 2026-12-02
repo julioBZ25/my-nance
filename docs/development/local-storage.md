@@ -41,7 +41,7 @@ El modo es por cuenta y navegador; otro dispositivo puede continuar usando su pr
 
 `register-offline.ts` registra un service worker únicamente en el build web. `prepare-web-build.mjs` genera su lista completa de HTML, fuentes y chunks, incluidos los cargados de forma diferida. La caché solo incluye archivos estáticos del mismo origen; no cachea APIs, sesiones ni datos financieros.
 
-El primer acceso debe completar la descarga de estos archivos para poder abrir sin red. Una actualización espera el ciclo normal del service worker y no fuerza recargas con formularios abiertos. El servidor de desarrollo de Vite no habilita el worker; se verifica con `pnpm build:web` y `pnpm preview:web`.
+El primer acceso debe completar la descarga de estos archivos para poder abrir sin red. Una actualización solo se aplica cuando la persona pulsa «Actualizar»; nunca se fuerza una recarga. El servidor de desarrollo de Vite no habilita el worker; se verifica con `pnpm build:web` y `pnpm preview:web`.
 
 Se solicita persistencia del navegador al elegir Local, pero puede rechazarse. Borrar el almacenamiento o perder el dispositivo queda fuera de la recuperación del modo local. No se agregan respaldos automáticos ni recordatorios.
 

@@ -24,6 +24,8 @@ export function createSyncWorkspace(
   let running = false;
   let disposed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let lastFailure:
+    'conflict' | 'limit' | 'network' | 'restored' | 'storage' | null = null;
   let state: SyncState = {
     status: 'saved',
     message: 'Sincronizado con tu cuenta',
@@ -35,7 +37,10 @@ export function createSyncWorkspace(
     listeners.forEach((listener) => listener());
   }
   function persist() {
-    storage.setItem(key, JSON.stringify({ data: current, revision }));
+    storage.setItem(
+      key,
+      JSON.stringify({ data: current, revision, savedAt: Date.now() }),
+    );
   }
   try {
     const saved: Outbox | null = JSON.parse(storage.getItem(key) || 'null');
@@ -44,6 +49,7 @@ export function createSyncWorkspace(
       if (!Number.isSafeInteger(saved.revision)) throw new Error();
       current = saved.data;
       pending = saved.data;
+      lastFailure = 'restored';
       state = {
         status: 'error',
         message:
@@ -52,6 +58,7 @@ export function createSyncWorkspace(
       };
     }
   } catch {
+    lastFailure = 'restored';
     state = {
       status: 'error',
       message:
@@ -72,6 +79,7 @@ export function createSyncWorkspace(
     });
     try {
       revision = await remote.save(candidate, revision);
+      lastFailure = null;
       if (pending) {
         persist();
         update({
@@ -90,6 +98,8 @@ export function createSyncWorkspace(
     } catch (error) {
       pending ??= candidate;
       const code = (error as { code?: string }).code;
+      lastFailure =
+        code === '40001' ? 'conflict' : code === 'P0001' ? 'limit' : 'network';
       update({
         status: 'error',
         conflict: code === '40001',
@@ -118,6 +128,7 @@ export function createSyncWorkspace(
         storageError = true;
       }
       if (storageError) {
+        lastFailure = 'storage';
         update({
           status: 'error',
           message:
@@ -147,6 +158,9 @@ export function createSyncWorkspace(
     getSnapshot: () => state,
     getRevision: () => revision,
     flush,
+    retryAfterReconnect() {
+      if (state.status === 'error' && lastFailure === 'network') void flush();
+    },
     hasPending: () => !!pending || running || state.status === 'error',
     exportPending: () => JSON.stringify(current, null, 2),
     discardPending() {

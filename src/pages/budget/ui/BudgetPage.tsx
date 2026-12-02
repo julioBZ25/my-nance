@@ -13,10 +13,15 @@ export function BudgetPage(props: BudgetPageProps) {
     recoverableSavings,
     go,
     begin,
+    spent,
     changeSituation,
     editExistingBudget,
   } = props;
   const row = createCategoryRenderer(props);
+  const alerts = cats
+    .filter((c) => c.kind === 'variable' && c.budget > 0)
+    .map((c) => ({ c, used: spent(c.id) }))
+    .filter(({ c, used }) => used / c.budget >= 0.9);
 
   return (
     <>
@@ -27,30 +32,46 @@ export function BudgetPage(props: BudgetPageProps) {
           Cambiar mi situación
         </button>
       </div>
-      <div className="income-summary">
-        <span>{balanceMode ? 'Saldo actual' : 'Sueldo neto mensual'}</span>
-        <b>{money(balanceMode ? totals.balance : current.income)}</b>
-      </div>
-      <div className="income-summary">
-        <span>Ingresos adicionales</span>
-        <b>{money(additionalIncome)}</b>
-      </div>
-      <div className="income-summary">
-        <span>Presupuesto del mes</span>
-        <b>{money(planTotal(cats))}</b>
-      </div>
-      <div className="allocation">
-        <span>
-          {totals.unallocated < 0
-            ? balanceMode
-              ? 'Falta para cubrir el plan'
-              : 'Asignado por encima del sueldo'
-            : 'Por distribuir'}
-        </span>
-        <strong className={totals.unallocated < 0 ? 'negative' : ''}>
-          {money(Math.abs(totals.unallocated))}
-        </strong>
-      </div>
+      <section className="budget-summary-card">
+        <div className="income-summary">
+          <span>{balanceMode ? 'Saldo actual' : 'Sueldo neto mensual'}</span>
+          <b>{money(balanceMode ? totals.balance : current.income)}</b>
+        </div>
+        <div className="income-summary">
+          <span>Ingresos adicionales</span>
+          <b>{money(additionalIncome)}</b>
+        </div>
+        <div className="income-summary">
+          <span>Presupuesto del mes</span>
+          <b>{money(planTotal(cats))}</b>
+        </div>
+        <div className="allocation">
+          <span>
+            {totals.unallocated < 0
+              ? balanceMode
+                ? 'Falta para cubrir el plan'
+                : 'Asignado por encima del sueldo'
+              : 'Por distribuir'}
+          </span>
+          <strong className={totals.unallocated < 0 ? 'negative' : ''}>
+            {money(Math.abs(totals.unallocated))}
+          </strong>
+        </div>
+      </section>
+      {alerts.length > 0 && (
+        <section
+          className="category-alerts"
+          aria-label="Alertas de presupuesto"
+        >
+          {alerts.map(({ c, used }) => (
+            <p className="category-alert" role="status" key={c.id}>
+              {used > c.budget
+                ? `${c.name}: superaste su presupuesto en ${money(used - c.budget)}.`
+                : `${c.name}: usaste ${Math.round((used / c.budget) * 100)}% de su presupuesto.`}
+            </p>
+          ))}
+        </section>
+      )}
       <button className="secondary" onClick={editExistingBudget}>
         Editar distribución
       </button>

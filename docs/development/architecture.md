@@ -19,6 +19,7 @@ src/
     configure-budget/          Borrador y propuesta de distribución
     manage-transaction/        Construcción y validación de movimientos
     export-transactions/       Descarga de movimientos CSV
+    backup-finance/            Respaldo JSON completo: exportar y restaurar
     authenticate/              Sesión y formulario de acceso
     sync-finance/              Cola, revisión y recuperación de pendientes
     monitor-usage/             Métricas y avisos de consumo
@@ -107,7 +108,7 @@ Las páginas `home`, `movements`, `budget` y `settings` definen sus datos y acci
 
 `ConnectedWorkspace` conecta las finanzas, los avisos de consumo y las acciones de sesión. La feature `sync-finance` posee `useSyncRecovery`, el respaldo descargable y `SyncStatusPanel`: reintento, conflictos, confirmación al descartar y aviso antes de cerrar. La feature `authenticate` posee `useSignOut`, con bloqueo mediante un puerto, prevención de envíos simultáneos y cierre exclusivo de la sesión local. La composición le proporciona la comprobación de pendientes y la limpieza del borrador, sin dependencias entre features.
 
-Esta separación no modifica Auth, RLS, cuotas, claves de almacenamiento ni endpoints remotos. La carga no abre la demo si falla y no se añaden listeners de sesión, polling ni reintentos automáticos.
+Esta separación no modifica Auth, RLS, cuotas, claves de almacenamiento ni endpoints remotos. La carga no abre la demo si falla y no se añaden listeners de sesión ni polling. El único reintento automático ocurre una vez por evento `online` tras un fallo de red.
 
 ## Nombres, navegación tipada y carga diferida
 

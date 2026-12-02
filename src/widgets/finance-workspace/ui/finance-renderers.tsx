@@ -1,4 +1,4 @@
-import { CategoryIcon as Icon } from '../../../shared/ui/icon';
+import { CategoryIcon as Icon, categoryIcons } from '../../../shared/ui/icon';
 import {
   type Cat,
   type Tx,
@@ -93,7 +93,15 @@ export function createTransactionRenderer({
                   : 'neutral')
           }
         >
-          <Icon n={cats.find((c) => c.id === t.category)?.icon} />
+          <Icon
+            n={
+              isIncome(t)
+                ? categoryIcons.income
+                : t.kind === 'withdrawal'
+                  ? categoryIcons.saving
+                  : cats.find((c) => c.id === t.category)?.icon
+            }
+          />
         </span>
         <span>
           <strong>{t.description}</strong>

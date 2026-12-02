@@ -7,5 +7,7 @@ export interface SettingsPageProps {
   personal: boolean;
   go: NavigateFinance;
   exportCSV: () => void;
+  exportBackup: () => void;
+  importBackup: (file: File) => Promise<void>;
   changeSituation: () => void;
 }

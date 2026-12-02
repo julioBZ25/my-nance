@@ -21,6 +21,7 @@ export function LoginForm({
     let active = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
+    // oxlint-disable-next-line react/set-state-in-effect
     setMethodsError('');
     setMethods(null);
     void loadAuthMethods(controller.signal)

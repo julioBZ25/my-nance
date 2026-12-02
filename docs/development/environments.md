@@ -24,7 +24,7 @@ Las migraciones locales coinciden con el historial remoto. Para reproducirlas en
 
 La carga remota termina antes de montar las finanzas. Otro dispositivo ve los cambios al abrir o recargar la app; no hay actualización en tiempo real. Un repositorio inyectado conserva la arquitectura FSD y el modelo financiero. Los guardados se agrupan durante 1,5 segundos y se envían de uno en uno. Cada escritura exige la revisión anterior; un conflicto detiene las escrituras y ofrece exportación o recarga explícita, sin sobrescribir la otra versión.
 
-Los pendientes y borradores están en sessionStorage, separados por proyecto y usuario. Sobreviven a una recarga de la misma pestaña, no al cierre completo de su sesión. La app advierte antes de cerrar y bloquea su botón de cierre de sesión mientras hay pendientes. Ante error se conservan, se permite exportar JSON y se reintenta solo a petición del usuario. Un respaldo JSON descargado no se importa automáticamente.
+Los pendientes de sincronización están en localStorage con una clave por pestaña (`…:outbox:<tabId>`), separados por proyecto y usuario; sobreviven al cierre del navegador. Una pestaña nueva adopta los pendientes de pestañas cerradas, detectadas con Web Locks. Los borradores siguen en sessionStorage. La app advierte antes de cerrar y bloquea su botón de cierre de sesión mientras hay pendientes. Tras un fallo de red se reintenta una vez por cada evento `online`; conflictos y límites solo se reintentan a petición del usuario. Un respaldo JSON se restaura solo desde el perfil, con confirmación.
 
 ## GitHub y Cloudflare
 

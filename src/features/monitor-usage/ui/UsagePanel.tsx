@@ -29,6 +29,7 @@ export function UsagePanel({
     }
   }
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     void refresh();
   }, [client, refreshKey]);
   const metrics = usage
