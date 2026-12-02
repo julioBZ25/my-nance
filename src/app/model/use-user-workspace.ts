@@ -4,6 +4,8 @@ import { createCloudFinanceRepository } from '../../entities/finance';
 import { createScopedDraftRepository } from '../../features/configure-budget';
 import {
   createSyncWorkspace,
+  readTabId,
+  claimOutbox,
   type SyncWorkspace,
 } from '../../features/sync-finance';
 import type { WorkspaceServices } from '../../widgets/finance-workspace';
@@ -27,15 +29,24 @@ export function useUserWorkspace(client: SupabaseClient, userId: string) {
     const remote = createCloudFinanceRepository(client, userId);
     void remote
       .load()
-      .then((snapshot) => {
+      .then(async (snapshot) => {
         if (!active) return;
         const namespace = `mynance:${new URL(import.meta.env.VITE_SUPABASE_URL).hostname}:${userId}`;
-        sync = createSyncWorkspace(
-          snapshot,
-          remote,
-          sessionStorage,
-          `${namespace}:outbox`,
-        );
+        const tabId = readTabId(sessionStorage);
+        const prefix = `${namespace}:outbox:`;
+        const legacyKey = `${namespace}:outbox`;
+        const legacy = sessionStorage.getItem(legacyKey);
+        if (legacy && !localStorage.getItem(prefix + tabId))
+          localStorage.setItem(prefix + tabId, legacy);
+        sessionStorage.removeItem(legacyKey);
+        const outboxKey = await claimOutbox({
+          prefix,
+          tabId,
+          storage: localStorage,
+          locks: navigator.locks,
+        });
+        if (!active) return;
+        sync = createSyncWorkspace(snapshot, remote, localStorage, outboxKey);
         const data = sync.repository.load();
         setState({
           status: 'ready',

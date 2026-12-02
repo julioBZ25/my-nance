@@ -13,6 +13,11 @@ export function useSyncRecovery(sync: SyncWorkspace, reload: () => void) {
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
   }, [sync]);
+  useEffect(() => {
+    const retry = () => sync.retryAfterReconnect();
+    window.addEventListener('online', retry);
+    return () => window.removeEventListener('online', retry);
+  }, [sync]);
   function reloadRemote() {
     if (
       sync.hasPending() &&
