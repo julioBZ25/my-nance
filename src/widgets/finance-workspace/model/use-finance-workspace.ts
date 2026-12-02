@@ -42,6 +42,7 @@ export function useFinanceWorkspace(services?: WorkspaceServices) {
   const actions = createWorkspaceActions({
     cloud: !!services?.cloud,
     data: store.data,
+    month: navigation.month,
     commit: store.commit,
     clearDraft: budget.clearDraft,
     setMonth: navigation.setMonth,
@@ -49,6 +50,7 @@ export function useFinanceWorkspace(services?: WorkspaceServices) {
     flash: feedback.flash,
   });
   const context: WorkspaceContext = {
+    data: store.data,
     feedback,
     selected,
     navigation,

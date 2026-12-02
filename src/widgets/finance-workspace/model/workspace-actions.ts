@@ -1,10 +1,12 @@
 import { financeViews } from '../../../shared/config/navigation';
+import { shiftMonth } from '../../../shared/lib';
 import { seed, exploreDemo, type Store } from '../../../entities/finance';
 import { exportTransactions } from '../../../features/export-transactions';
 import type { CommitFinance, Navigate, FeedbackPort } from './ports';
 type WorkspaceActionsContext = {
   cloud: boolean;
   data: Store;
+  month: string;
   commit: CommitFinance;
   clearDraft: () => void;
   setMonth: (month: string) => void;
@@ -14,6 +16,7 @@ type WorkspaceActionsContext = {
 export function createWorkspaceActions({
   cloud,
   data,
+  month,
   commit,
   clearDraft,
   setMonth,
@@ -34,6 +37,10 @@ export function createWorkspaceActions({
       try {
         exploreDemo();
       } catch {}
+      go(financeViews.main);
+    },
+    prepareNextMonth() {
+      setMonth(shiftMonth(month, 1));
       go(financeViews.main);
     },
     exportCSV() {

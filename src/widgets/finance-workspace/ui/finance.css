@@ -1097,3 +1097,13 @@
   color: #764900;
   font-weight: 600;
 }
+
+.summary-row {
+  display: grid;
+  gap: 6px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee;
+}
+.summary-change {
+  color: #5f5f68;
+}

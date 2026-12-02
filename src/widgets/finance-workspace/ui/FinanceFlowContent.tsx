@@ -45,6 +45,7 @@ import { PersonalStartScreen } from './onboarding/PersonalStartScreen';
 import { WelcomeScreen } from './onboarding/WelcomeScreen';
 import { FixedPaymentsScreen } from './budget/FixedPaymentsScreen';
 import { MonthPickerScreen } from './period/MonthPickerScreen';
+import { MonthSummaryScreen } from './period/MonthSummaryScreen';
 export function FinanceFlowContent({
   shell,
   screens,
@@ -102,6 +103,9 @@ export function FinanceFlowContent({
       )}
       {view === financeViews.balanceBreakdown && (
         <BalanceBreakdownScreen {...screens.BalanceBreakdownScreen} />
+      )}
+      {view === financeViews.monthSummary && (
+        <MonthSummaryScreen {...screens.MonthSummaryScreen} />
       )}
       {view === financeViews.settings && (
         <SettingsPage {...screens.SettingsPage} />

@@ -1,4 +1,6 @@
 import type { WorkspaceContext } from './workspace-context';
+import { summarizeMonth } from '../../../entities/finance';
+import { shiftMonth, todayDate } from '../../../shared/lib';
 export function createFlowProps(context: WorkspaceContext) {
   return {
     BalanceBreakdownScreen: {
@@ -81,6 +83,14 @@ export function createFlowProps(context: WorkspaceContext) {
       configuredMonths: context.configuredMonths,
       setMonth: context.navigation.setMonth,
       go: context.navigation.go,
+    },
+    MonthSummaryScreen: {
+      summary: summarizeMonth(context.data, context.navigation.month),
+      isPastMonth: context.navigation.month < todayDate().slice(0, 7),
+      nextMonthConfigured: context.configuredMonths.includes(
+        shiftMonth(context.navigation.month, 1),
+      ),
+      prepareNextMonth: context.actions.prepareNextMonth,
     },
     PersonalStartScreen: {
       go: context.navigation.go,

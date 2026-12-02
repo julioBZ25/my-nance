@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import type { Store } from '../../../entities/finance';
 import type { useFinanceFeedback } from './use-finance-feedback';
 import type { useFinanceNavigation } from './use-finance-navigation';
 import type { selectFinanceMonth } from './select-finance-month';
@@ -6,6 +7,7 @@ import type { createWorkspaceActions } from './workspace-actions';
 import type { useTransactionController } from '../../../features/manage-transaction';
 import type { useBudgetController } from '../../../features/configure-budget';
 export type WorkspaceContext = {
+  data: Store;
   feedback: ReturnType<typeof useFinanceFeedback>;
   navigation: ReturnType<typeof useFinanceNavigation>;
   selected: ReturnType<typeof selectFinanceMonth>;
