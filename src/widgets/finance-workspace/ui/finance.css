@@ -1107,3 +1107,19 @@
 .summary-change {
   color: #5f5f68;
 }
+
+.file-button {
+  position: relative;
+  cursor: pointer;
+}
+.file-button input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.file-button:focus-within {
+  outline: 2px solid #8058f5;
+  outline-offset: 3px;
+}

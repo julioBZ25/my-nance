@@ -48,6 +48,7 @@ export function useFinanceWorkspace(services?: WorkspaceServices) {
     setMonth: navigation.setMonth,
     go: navigation.go,
     flash: feedback.flash,
+    setNotice: feedback.setNotice,
   });
   const context: WorkspaceContext = {
     data: store.data,

@@ -44,6 +44,8 @@ export function createPageProps(context: WorkspaceContext) {
       personal: context.personal,
       go: context.navigation.go,
       exportCSV: context.actions.exportCSV,
+      exportBackup: context.actions.exportBackup,
+      importBackup: context.actions.importBackup,
       changeSituation: context.budget.changeSituation,
     },
   };
