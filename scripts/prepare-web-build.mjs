@@ -33,6 +33,8 @@ await writeFile(
   Cache-Control: no-cache
 /manifest.webmanifest
   Cache-Control: no-cache
+/version.json
+  Cache-Control: no-cache
 `,
 );
 

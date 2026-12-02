@@ -145,6 +145,8 @@ Los controles comprueban límites de arquitectura, integridad del simulador, for
 
 La validación manual incluye navegación móvil, persistencia tras recarga, registro local sin servidor y escenarios de transferencia con IndexedDB real y nube simulada: cambios concurrentes, confirmaciones antiguas y fallos de conexión. Vitest cubre cálculos financieros, reglas de movimientos, propuesta 50/30/20, sincronización y respaldo; no hay pruebas end-to-end automatizadas.
 
+Para confirmar un despliegue, compara el commit de `https://my-nance-dev.jbzuloaga.workers.dev/version.json` con el último commit de `develop-pe`.
+
 ## Seguridad y límites actuales
 
 - Los datos cloud se aíslan por usuario mediante Auth y RLS. Las escrituras usan una RPC con revisión y límites internos de uso.

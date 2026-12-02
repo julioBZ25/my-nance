@@ -1,6 +1,7 @@
 import { financeViews } from '../../../shared/config/navigation';
 import { DownloadIcon, ResetIcon, UploadIcon } from '@radix-ui/react-icons';
 import type { SettingsPageProps } from '../model/props';
+import { buildInfo, formatBuildInfo } from '../../../shared/config/build-info';
 export function SettingsPage(props: SettingsPageProps) {
   const {
     personal,
@@ -107,6 +108,7 @@ export function SettingsPage(props: SettingsPageProps) {
           Restablecer demo
         </button>
       )}
+      {buildInfo && <p className="app-version">{formatBuildInfo(buildInfo)}</p>}
     </>
   );
 }
