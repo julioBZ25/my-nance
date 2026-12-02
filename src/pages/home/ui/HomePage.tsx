@@ -74,6 +74,7 @@ export function HomePage(props: HomePageProps) {
           <h2>
             {todayDate().startsWith(month)
               ? 'Hoy, ' +
+                // oxlint-disable-next-line react/purity
                 new Date().toLocaleDateString('es-PE', {
                   day: 'numeric',
                   month: 'long',

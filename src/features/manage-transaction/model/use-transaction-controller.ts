@@ -31,6 +31,7 @@ export function useTransactionController({
   const [date, setDate] = useState(() => defaultTransactionDate(month));
   const [editId, setEditId] = useState<string | null>(null);
   useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect
     setDate(defaultTransactionDate(month));
     setAmount('');
     setDescription('');

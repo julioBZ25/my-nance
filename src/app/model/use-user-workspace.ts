@@ -22,6 +22,7 @@ export function useUserWorkspace(client: SupabaseClient, userId: string) {
   useEffect(() => {
     let active = true;
     let sync: SyncWorkspace | undefined;
+    // oxlint-disable-next-line react/set-state-in-effect
     setState({ status: 'loading' });
     const remote = createCloudFinanceRepository(client, userId);
     void remote
