@@ -6,13 +6,36 @@ Aplicación web de finanzas personales, diseñada principalmente para móvil. Pe
 
 El proyecto conecta diseño de producto, reglas financieras y una arquitectura frontend organizada por funcionalidades. Está en desarrollo; todavía no es un servicio de producción.
 
-![Inicio, movimientos y perfil de My-nance en pantallas móviles](docs/assets/product-overview.png)
-
-_Capturas de la aplicación local con datos ficticios. El ambiente publicado puede corresponder a otra revisión._
-
 [Ambiente de desarrollo](https://my-nance-dev.jbzuloaga.workers.dev/) · [Arquitectura](docs/development/architecture.md) · [Modelo financiero](docs/product/financial-model.md)
 
 > El ambiente dev requiere una cuenta de Google previamente invitada. Para explorar la interfaz sin configurar servicios externos, el repositorio incluye un simulador con datos de demostración.
+
+## La app en imágenes
+
+Capturas de la aplicación web ejecutada localmente, con datos ficticios y sin marco de simulador. Las vistas móviles se capturaron a 390 × 844 píxeles; la versión publicada puede corresponder a otra revisión.
+
+| Inicio                                                                                                                                    | Movimientos                                                                                                                                        | Presupuesto                                                                                                                                       |
+| ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <img src="docs/assets/screenshots/home-mobile.jpg" alt="Inicio de My-nance: saldo actual, pagos pendientes y gastos del día" width="260"> | <img src="docs/assets/screenshots/movements-mobile.jpg" alt="Movimientos con búsqueda, filtros, ingresos, gastos y aportes de ahorro" width="260"> | <img src="docs/assets/screenshots/budget-mobile.jpg" alt="Presupuesto mensual con fondos, importes asignados y avance por categoría" width="260"> |
+| Saldo actual, pagos fijos pendientes y actividad del día.                                                                                 | Historial con búsqueda, filtros y exportación CSV.                                                                                                 | Comparación entre lo presupuestado, lo gastado y lo restante.                                                                                     |
+
+### De los pagos fijos al presupuesto
+
+El flujo permite indicar el dinero del mes, reservar los pagos fijos y distribuir lo que queda. La sugerencia 50/30/20 se aplica sobre el restante; los importes pueden ajustarse y no es obligatorio asignarlo todo.
+
+| 1. Dinero y pagos fijos                                                                                                                             | 2. Distribución del restante                                                                                                                                      | Revisión antes de guardar                                                                                                                        |
+| --------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| <img src="docs/assets/screenshots/fixed-payments-mobile.jpg" alt="Primer paso: ingreso del sueldo neto y configuración de pagos fijos" width="260"> | <img src="docs/assets/screenshots/distribution-mobile.jpg" alt="Segundo paso: dinero por distribuir, sugerencia automática y presupuestos editables" width="260"> | <img src="docs/assets/screenshots/review-mobile.jpg" alt="Resumen del plan con ahorro, dinero sin asignar y saldo actual separados" width="260"> |
+| El sueldo se ingresa después de descuentos y los pagos se planifican por separado.                                                                  | En el ejemplo quedan S/ 150 sin asignar después de ajustar una categoría.                                                                                         | El plan se revisa sin registrar pagos ni volver a descontar movimientos existentes.                                                              |
+
+<details>
+<summary>Ver la aplicación en escritorio</summary>
+
+La misma aplicación adapta la navegación y el contenido al ancho disponible. Captura a 1280 × 900 píxeles.
+
+![My-nance en escritorio con navegación superior, saldo y avance del presupuesto](docs/assets/screenshots/home-desktop.jpg)
+
+</details>
 
 ## Qué resuelve
 
@@ -54,8 +77,6 @@ flowchart LR
 Cambiar el modo **reemplaza el destino completo y conserva el origen**. Si Cloud cambió respecto de la revisión descargada, se solicita una confirmación adicional. El servidor vuelve a comprobar la revisión al guardar; no se fusionan movimientos ni presupuestos.
 
 En Cloud, los guardados próximos se agrupan y se envían de uno en uno. Los pendientes se conservan en este navegador aunque se cierre, y una pestaña nueva recupera los de pestañas cerradas. Tras un fallo de red se reintenta una vez al recuperar la conexión; los conflictos y límites requieren acción explícita. No hay actualización en tiempo real entre dispositivos.
-
-![Confirmación explícita antes de reemplazar los datos de Cloud](docs/assets/storage-transfer.png)
 
 Más detalles y ejemplos en [guardado local y cloud](docs/development/local-storage.md).
 
